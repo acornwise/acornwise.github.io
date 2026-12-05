@@ -1027,17 +1027,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function executePythonWithInput(code, inputStr) {
-            pyodide.globals.set('input_data', inputStr);
             const pythonCode = `
 import sys, io
-sys.stdin = io.StringIO(input_data)
-output_capture = io.StringIO()
-sys.stdout = output_capture
+_orig_stdin = sys.stdin
+_orig_stdout = sys.stdout
+sys.stdin = io.StringIO(${JSON.stringify(inputStr)})
+_output_capture = io.StringIO()
+sys.stdout = _output_capture
 try:
-    exec(${JSON.stringify(code)})
+    exec(${JSON.stringify(code)}, {"__name__": "__main__"})
 finally:
-    sys.stdout = sys.__stdout__
-output_capture.getvalue()
+    sys.stdin = _orig_stdin
+    sys.stdout = _orig_stdout
+_output_capture.getvalue()
             `;
             return await pyodide.runPythonAsync(pythonCode);
         }
@@ -1050,11 +1052,12 @@ output_capture.getvalue()
             lastRunState = { ran: true, passed: false, failedTest: null, errorMessage: '' };
 
             try {
-                const results = await Promise.all(
-                    currentChallengeData.test_cases.map((tc) =>
-                        executePythonWithInput(code, tc.input.join('\n'))
-                    )
-                );
+                // Run test cases sequentially so sys.stdin/sys.stdout never collide
+                const results = [];
+                for (const tc of currentChallengeData.test_cases) {
+                    const out = await executePythonWithInput(code, tc.input.join('\n'));
+                    results.push(out);
+                }
 
                 if (results && results.length > 0) {
                     outputArea.innerHTML = `<pre>${escapeHtml(results[0] || '')}</pre>`;
