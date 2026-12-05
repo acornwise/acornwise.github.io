@@ -1,26 +1,35 @@
-(function() {
-    const original = {
-        log: console.log,
-        warn: console.warn,
-        error: console.error,
-    };
-    const getTimestamp = () => new Date().toISOString();
-    console.log = (...args) => original.log.apply(console, [`[${getTimestamp()}]`, ...args]);
-    console.warn = (...args) => original.warn.apply(console, [`[${getTimestamp()}] [WARN]`, ...args]);
-    console.error = (...args) => original.error.apply(console, [`[${getTimestamp()}] [ERROR]`, ...args]);
-})();
+// ============================================================================
+// AcornWise Daily Challenge — Enhanced UX, Azure AI Coach & GAM Rewarded Ads
+// ============================================================================
 
-console.log("DEBUG: Script execution started.");
+const IS_LOCALHOST =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
 
-let editor;
-let pyodide;
-let currentChallengeData = null;
-let typeListener;
+// Live Azure Container Apps AI Coach Backend (Australia East)
+const AI_BACKEND_URL =
+    window.ACORNWISE_AI_BACKEND_URL ||
+    (IS_LOCALHOST
+        ? 'http://localhost:8080'
+        : 'https://acornwise-ai-backend.delightfulfield-dfd66f3b.australiaeast.azurecontainerapps.io');
+
+// Google Ad Manager Web Rewarded Ad Unit (Active, AdSense backfill enabled)
+const GAM_REWARDED_AD_UNIT =
+    window.ACORNWISE_GAM_REWARDED_AD_UNIT || '/23404811920/acornwise_daily_rewarded';
+
+const DAILY_FREE_CREDITS = 2;
+const REWARDED_AD_CREDITS = 3;
+const HINT_COOLDOWN_SECONDS = 60;
 
 const CATEGORIES = [
-    "Abstraction", "Algorithms", "Decomposition", "Evaluation", 
-    "Modelling and Simulation", "Pattern Recognition"
+    'Abstraction',
+    'Algorithms',
+    'Decomposition',
+    'Evaluation',
+    'Modelling and Simulation',
+    'Pattern Recognition'
 ];
+
 const LS_SOLVED_CHALLENGES = 'acornwise_solvedChallenges';
 const LS_DAILY_COMPLETION_RECORDS = 'acornwise_dailyCompletionRecords';
 const LS_CURRENT_DAILY_SET = 'acornwise_currentDailySet';
@@ -28,31 +37,244 @@ const LS_LAST_DAILY_SELECTION_TIMESTAMP = 'acornwise_lastDailySelectionTimestamp
 const LS_ALL_METADATA_CACHE = 'acornwise_all_metadata_cache';
 const LS_QUESTION_FILE_CACHE_PREFIX = 'acornwise_question_file_';
 const LS_EDITOR_CONTENT_PREFIX = 'acornwise_editor_content_';
+const LS_AI_CREDITS = 'acornwise_ai_credits_v1';
 
+let editor;
+let pyodide;
+let currentChallengeData = null;
+let typeListener;
+let lastRunState = {
+    ran: false,
+    passed: false,
+    failedTest: null,
+    errorMessage: ''
+};
+let hintCooldownUntil = 0;
+let hintCooldownTimer = null;
 
-const getSolvedChallengesData = () => {
+// ============================================================================
+// Local Timezone Date Helpers (Fixes Melbourne AEST/AEDT UTC streak bug)
+// ============================================================================
+function getLocalDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function getSolvedChallengesData() {
     try {
         const data = localStorage.getItem(LS_SOLVED_CHALLENGES);
         return data ? JSON.parse(data) : {};
-    } catch (error) {
-        console.error("Failed to parse solved challenges data from localStorage:", error);
+    } catch {
         return {};
     }
-};
+}
 
-const getDailyCompletionRecords = () => {
+function getDailyCompletionRecords() {
     try {
         const records = localStorage.getItem(LS_DAILY_COMPLETION_RECORDS);
         return records ? JSON.parse(records) : {};
-    } catch (error) {
-        console.error("Error parsing daily completion records from localStorage:", error);
+    } catch {
         return {};
     }
-};
+}
 
-const updateHomepageProgressTracker = () => {
-    console.log("DEBUG: Updating homepage progress tracker.");
+// ============================================================================
+// AI Credits Management (Daily Free Credits + Strategy B Rewarded Ad Credits)
+// ============================================================================
+function getAiCreditsState() {
+    const today = getLocalDateKey();
+    try {
+        const saved = JSON.parse(localStorage.getItem(LS_AI_CREDITS) || 'null');
+        if (saved && saved.date === today && typeof saved.credits === 'number') {
+            return saved;
+        }
+    } catch {
+        // ignore parse error
+    }
+    const fresh = { date: today, credits: DAILY_FREE_CREDITS };
+    localStorage.setItem(LS_AI_CREDITS, JSON.stringify(fresh));
+    return fresh;
+}
 
+function setAiCredits(newAmount) {
+    const state = { date: getLocalDateKey(), credits: Math.max(0, newAmount) };
+    localStorage.setItem(LS_AI_CREDITS, JSON.stringify(state));
+    updateCreditsUI();
+}
+
+function addAiCredits(delta) {
+    const state = getAiCreditsState();
+    setAiCredits(state.credits + delta);
+}
+
+function updateCreditsUI() {
+    const el = document.getElementById('ai-credits-count');
+    if (el) {
+        el.textContent = String(getAiCreditsState().credits);
+    }
+}
+
+// ============================================================================
+// Strategy B: Google Ad Manager (GAM) Web Rewarded Ad Manager
+// ============================================================================
+function showRewardModal(title, desc, showProgress = false) {
+    const modal = document.getElementById('reward-modal');
+    const titleEl = document.getElementById('reward-modal-title');
+    const descEl = document.getElementById('reward-modal-desc');
+    const progressWrap = document.getElementById('reward-modal-progress');
+    const bar = document.getElementById('reward-modal-bar');
+    if (!modal) return;
+    titleEl.textContent = title;
+    descEl.textContent = desc;
+    if (showProgress) {
+        progressWrap.classList.remove('hidden');
+        bar.style.width = '0%';
+    } else {
+        progressWrap.classList.add('hidden');
+    }
+    modal.classList.remove('hidden');
+}
+
+function hideRewardModal() {
+    const modal = document.getElementById('reward-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function requestRewardedAdCredits() {
+    return new Promise((resolve) => {
+        // 1. Live GAM Rewarded Ad flow when Ad Unit is configured
+        if (GAM_REWARDED_AD_UNIT && window.googletag && typeof window.googletag.cmd !== 'undefined') {
+            let rewarded = false;
+            let resolved = false;
+            const finish = (granted) => {
+                if (resolved) return;
+                resolved = true;
+                resolve(granted);
+            };
+
+            window.googletag.cmd.push(() => {
+                const rewardedSlot = window.googletag.defineOutOfPageSlot(
+                    GAM_REWARDED_AD_UNIT,
+                    window.googletag.enums.OutOfPageFormat.REWARDED
+                );
+
+                if (!rewardedSlot) {
+                    showRewardModal(
+                        'Ad Currently Unavailable',
+                        'No rewarded video ad is available right now. Please try again in a moment—cached hints remain free!'
+                    );
+                    finish(false);
+                    return;
+                }
+
+                rewardedSlot.addService(window.googletag.pubads());
+
+                const onReady = (evt) => {
+                    if (evt.slot === rewardedSlot) {
+                        evt.makeRewardedVisible();
+                    }
+                };
+                const onGranted = (evt) => {
+                    if (evt.slot === rewardedSlot) {
+                        rewarded = true;
+                        addAiCredits(REWARDED_AD_CREDITS);
+                    }
+                };
+                const onClosed = (evt) => {
+                    if (evt.slot === rewardedSlot) {
+                        window.googletag.destroySlots([rewardedSlot]);
+                        finish(rewarded);
+                    }
+                };
+                const onRenderEnded = (evt) => {
+                    if (evt.slot === rewardedSlot && evt.isEmpty) {
+                        window.googletag.destroySlots([rewardedSlot]);
+                        showRewardModal(
+                            'No Ad Available Right Now',
+                            'Our ad partner has no rewarded video available at this moment (No-Fill). Please try again shortly.'
+                        );
+                        finish(false);
+                    }
+                };
+
+                window.googletag.pubads().addEventListener('rewardedSlotReady', onReady);
+                window.googletag.pubads().addEventListener('rewardedSlotGranted', onGranted);
+                window.googletag.pubads().addEventListener('rewardedSlotClosed', onClosed);
+                window.googletag.pubads().addEventListener('slotRenderEnded', onRenderEnded);
+
+                window.googletag.enableServices();
+                window.googletag.display(rewardedSlot);
+            });
+            return;
+        }
+
+        // 2. Localhost Dev Preview Mode (allows testing full UX locally)
+        if (IS_LOCALHOST) {
+            showRewardModal(
+                'Rewarded Ad Preview (Local Dev)',
+                'Simulating a 3-second Google Ad Manager rewarded video ad...',
+                true
+            );
+            const bar = document.getElementById('reward-modal-bar');
+            const closeBtn = document.getElementById('reward-modal-close');
+            if (closeBtn) closeBtn.disabled = true;
+
+            let step = 0;
+            const interval = setInterval(() => {
+                step += 1;
+                if (bar) bar.style.width = `${Math.min(100, step * 34)}%`;
+                if (step >= 3) {
+                    clearInterval(interval);
+                    addAiCredits(REWARDED_AD_CREDITS);
+                    if (closeBtn) closeBtn.disabled = false;
+                    showRewardModal(
+                        `+${REWARDED_AD_CREDITS} AI Credits Earned!`,
+                        'You can now use AI Hints, Error Explanations, and Code Reviews.'
+                    );
+                    resolve(true);
+                }
+            }, 900);
+            return;
+        }
+
+        // 3. Production fallback before GAM Ad Unit is configured
+        showRewardModal(
+            'Rewarded Ads Coming Soon',
+            'Rewarded video ads are being finalised with Google Ad Manager. You receive 2 free AI credits every day, and cached hints are always free!'
+        );
+        resolve(false);
+    });
+}
+
+// ============================================================================
+// Progress Tracker & 90-Day Activity Heatmap
+// ============================================================================
+function renderActivityHeatmap() {
+    const container = document.getElementById('activity-heatmap');
+    if (!container) return;
+    const records = getDailyCompletionRecords();
+    const today = new Date();
+    const cells = [];
+
+    for (let i = 89; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = getLocalDateKey(d);
+        const count = records[key] || 0;
+        let bg = 'bg-gray-100';
+        if (count >= 5) bg = 'bg-indigo-600';
+        else if (count >= 3) bg = 'bg-indigo-400';
+        else if (count >= 1) bg = 'bg-indigo-200';
+        cells.push(
+            `<span class="heatmap-cell ${bg}" title="${key}: ${count} solved"></span>`
+        );
+    }
+    container.innerHTML = cells.join('');
+}
+
+function updateHomepageProgressTracker() {
     const todayProgressEl = document.getElementById('today-progress');
     const currentDayEl = document.getElementById('current-day');
     const streakEl = document.getElementById('streak');
@@ -60,367 +282,753 @@ const updateHomepageProgressTracker = () => {
     const totalSolvedEl = document.getElementById('total-solved');
     const remainingDaysEl = document.getElementById('remaining-days');
     const progressFillEl = document.getElementById('progress-fill');
-    
-    if (!todayProgressEl || !streakEl || !totalSolvedEl || !progressFillEl) {
-        console.warn("DEBUG: One or more progress tracker elements were not found.");
-        return;
-    }
+
+    if (!todayProgressEl || !streakEl || !totalSolvedEl || !progressFillEl) return;
 
     const solvedChallenges = getSolvedChallengesData();
     const dailySet = JSON.parse(localStorage.getItem(LS_CURRENT_DAILY_SET) || '[]');
     const dailyRecords = getDailyCompletionRecords();
 
-    const solvedTodayCount = dailySet.filter(id => solvedChallenges[id] && solvedChallenges[id].passed).length;
-    const todayProgressPercentage = dailySet.length > 0 ? Math.round((solvedTodayCount / dailySet.length) * 100) : 0;
-    const totalSolvedCount = Object.keys(solvedChallenges).length;
+    const solvedTodayCount = dailySet.filter(
+        (id) => solvedChallenges[id] && solvedChallenges[id].passed
+    ).length;
+    const todayProgressPercentage =
+        dailySet.length > 0 ? Math.round((solvedTodayCount / dailySet.length) * 100) : 0;
+    const totalSolvedCount = Object.values(solvedChallenges).filter((v) => v && v.passed).length;
 
     let currentStreak = 0;
-    let currentDate = new Date();
+    const cursor = new Date();
+    // If today isn't completed yet, still check yesterday so streak doesn't look broken mid-day
+    const todayKey = getLocalDateKey(cursor);
+    if (!dailyRecords[todayKey] || dailyRecords[todayKey] < 5) {
+        cursor.setDate(cursor.getDate() - 1);
+    }
     while (true) {
-        const dateString = currentDate.toISOString().slice(0, 10);
-        if (dailyRecords[dateString] && dailyRecords[dateString] >= 5) { 
-            currentStreak++;
-            currentDate.setDate(currentDate.getDate() - 1);
+        const dateKey = getLocalDateKey(cursor);
+        if (dailyRecords[dateKey] && dailyRecords[dateKey] >= 5) {
+            currentStreak += 1;
+            cursor.setDate(cursor.getDate() - 1);
         } else {
             break;
         }
     }
-    
-    const partiallySolvedDays = Object.values(dailyRecords).filter(count => count > 0 && count < 5).length;
-    
+
+    const partiallySolvedDays = Object.values(dailyRecords).filter(
+        (count) => count > 0 && count < 5
+    ).length;
+
     const now = new Date();
     const startOfYear = new Date(now.getFullYear(), 0, 0);
-    const diff = now - startOfYear;
-    const oneDay = 1000 * 60 * 60 * 24;
-    const dayOfYear = Math.floor(diff / oneDay);
-    const daysRemaining = 365 - dayOfYear;
+    const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
+    const daysRemaining = Math.max(0, 365 - dayOfYear);
 
-    todayProgressEl.textContent = `${todayProgressPercentage} %`;
-    currentDayEl.textContent = dayOfYear;
-    streakEl.textContent = currentStreak;
-    partiallySolvedEl.textContent = partiallySolvedDays;
-    totalSolvedEl.textContent = totalSolvedCount;
-    remainingDaysEl.textContent = daysRemaining;
+    todayProgressEl.textContent = `${todayProgressPercentage}%`;
+    currentDayEl.textContent = String(dayOfYear);
+    streakEl.textContent = String(currentStreak);
+    partiallySolvedEl.textContent = String(partiallySolvedDays);
+    totalSolvedEl.textContent = String(totalSolvedCount);
+    remainingDaysEl.textContent = String(daysRemaining);
     progressFillEl.style.width = `${todayProgressPercentage}%`;
-};
 
+    renderActivityHeatmap();
+}
 
+// ============================================================================
+// Safe Markdown & Diff Formatting Helpers
+// ============================================================================
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function renderSimpleMarkdown(md) {
+    let html = escapeHtml(md);
+    // Fenced code blocks
+    html = html.replace(/```(?:python)?\n([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    // Inline code
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Bold
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // Line breaks
+    html = html.replace(/\n/g, '<br>');
+    return html;
+}
+
+function renderDiffHtml(expected, actual) {
+    const expLines = expected.split('\n');
+    const actLines = actual.split('\n');
+    const maxLen = Math.max(expLines.length, actLines.length);
+    const rows = [];
+
+    for (let i = 0; i < maxLen; i++) {
+        const e = expLines[i] !== undefined ? expLines[i] : '';
+        const a = actLines[i] !== undefined ? actLines[i] : '';
+        if (e === a) {
+            rows.push(`<div class="text-gray-600">  ${escapeHtml(a)}</div>`);
+        } else {
+            if (expLines[i] !== undefined) {
+                rows.push(`<div><span class="diff-add">+ Expected: ${escapeHtml(e)}</span></div>`);
+            }
+            if (actLines[i] !== undefined) {
+                rows.push(`<div><span class="diff-del">- Actual:   ${escapeHtml(a)}</span></div>`);
+            }
+        }
+    }
+    return rows.join('');
+}
+
+// ============================================================================
+// Main App Initialisation
+// ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("DEBUG: DOMContentLoaded event fired.");
     const statusMessage = document.getElementById('status-message');
-    statusMessage.textContent = "Loading essential libraries...";
+    statusMessage.textContent = 'Loading Python environment...';
+    updateCreditsUI();
 
-    const monacoReadyPromise = new Promise(resolve => {
-        console.log("DEBUG: Starting Monaco loader setup.");
-        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs' }});
-        require(['vs/editor/editor.main'], function() {
-            console.log("DEBUG: Monaco Editor library has been loaded by RequireJS.");
-            resolve();
+    const rewardCloseBtn = document.getElementById('reward-modal-close');
+    if (rewardCloseBtn) {
+        rewardCloseBtn.addEventListener('click', hideRewardModal);
+    }
+
+    const watchAdBtn = document.getElementById('watch-ad-credits-btn');
+    if (watchAdBtn) {
+        watchAdBtn.addEventListener('click', () => {
+            requestRewardedAdCredits();
         });
+    }
+
+    const monacoReadyPromise = new Promise((resolve) => {
+        require.config({
+            paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs' }
+        });
+        require(['vs/editor/editor.main'], () => resolve());
     });
 
     const pyodideReadyPromise = (async () => {
-        console.log("DEBUG: Starting Pyodide load.");
         try {
             pyodide = await loadPyodide();
-            console.log("DEBUG: Pyodide environment has been loaded.");
-        } catch (error)
-        {
-            console.error('Pyodide loading failed:', error);
+        } catch (error) {
             statusMessage.textContent = 'Failed to load Python environment.';
             throw error;
         }
     })();
-    
-    console.log("DEBUG: Waiting for promises (Monaco, Pyodide) to resolve.");
-    Promise.all([monacoReadyPromise, pyodideReadyPromise]).then(() => {
-        console.log("DEBUG: All essential libraries are loaded. Initializing the application.");
-        initializeApp();
-    }).catch(error => {
-        console.error("Failed to initialize the application due to a dependency error:", error);
-        statusMessage.textContent = `A critical error occurred: ${error.message}`;
-    });
+
+    Promise.all([monacoReadyPromise, pyodideReadyPromise])
+        .then(() => initializeApp())
+        .catch((error) => {
+            console.error('Initialization error:', error);
+            statusMessage.textContent = `Initialization error: ${error.message}`;
+        });
 
     async function initializeApp() {
-        console.log("DEBUG: initializeApp() started.");
-        
         const challengeListDiv = document.getElementById('challenge-list');
         const challengeTitle = document.getElementById('challenge-title');
+        const categoryBadge = document.getElementById('challenge-category-badge');
         const markdownContentDiv = document.getElementById('markdown-content');
         const testCasesArea = document.getElementById('test-cases-area');
+        const testCaseResultDiv = document.getElementById('test-case-result');
         const outputArea = document.getElementById('output-area');
         const runCodeBtn = document.getElementById('run-code-btn');
+        const nextChallengeBtn = document.getElementById('next-challenge-btn');
         const retryChallengeBtn = document.getElementById('retry-challenge-btn');
         const skipChallengeBtn = document.getElementById('skip-challenge-btn');
+        const resetCodeBtn = document.getElementById('reset-code-btn');
+        const autosaveStatus = document.getElementById('autosave-status');
         const editorContainer = document.getElementById('editor-container');
         const challengeDateEl = document.getElementById('challenge-date');
 
+        // Tabs & Custom Input
+        const tabTestsBtn = document.getElementById('tab-tests-btn');
+        const tabCustomBtn = document.getElementById('tab-custom-btn');
+        const tabTestsPanel = document.getElementById('tab-tests-panel');
+        const tabCustomPanel = document.getElementById('tab-custom-panel');
+        const customStdinInput = document.getElementById('custom-stdin-input');
+        const runCustomBtn = document.getElementById('run-custom-btn');
+
+        // AI Coach elements
+        const hint1Btn = document.getElementById('hint-1-btn');
+        const hint2Btn = document.getElementById('hint-2-btn');
+        const hint3Btn = document.getElementById('hint-3-btn');
+        const aiReviewBtn = document.getElementById('ai-review-btn');
+        const explainErrorBtn = document.getElementById('explain-error-btn');
+        const aiResponseBox = document.getElementById('ai-response-box');
+        const aiResponseTitle = document.getElementById('ai-response-title');
+        const aiResponseMeta = document.getElementById('ai-response-meta');
+        const aiResponseContent = document.getElementById('ai-response-content');
+        const aiCooldownLabel = document.getElementById('ai-cooldown-label');
+
+        // Backup/Restore
+        const exportBtn = document.getElementById('export-progress-btn');
+        const importInput = document.getElementById('import-progress-input');
+
+        // Tab Switching
+        function switchTab(tab) {
+            if (tab === 'tests') {
+                tabTestsPanel.classList.remove('hidden');
+                tabCustomPanel.classList.add('hidden');
+                tabTestsBtn.className = 'px-4 py-2 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600';
+                tabCustomBtn.className = 'px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 border-b-2 border-transparent';
+            } else {
+                tabTestsPanel.classList.add('hidden');
+                tabCustomPanel.classList.remove('hidden');
+                tabCustomBtn.className = 'px-4 py-2 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600';
+                tabTestsBtn.className = 'px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 border-b-2 border-transparent';
+            }
+        }
+        tabTestsBtn.addEventListener('click', () => switchTab('tests'));
+        tabCustomBtn.addEventListener('click', () => switchTab('custom'));
+
+        // Export / Import Progress
+        if (exportBtn) {
+            exportBtn.addEventListener('click', () => {
+                const backup = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    solvedChallenges: getSolvedChallengesData(),
+                    dailyCompletionRecords: getDailyCompletionRecords()
+                };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `acornwise-progress-${getLocalDateKey()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+        if (importInput) {
+            importInput.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(reader.result);
+                        if (parsed.solvedChallenges) {
+                            localStorage.setItem(LS_SOLVED_CHALLENGES, JSON.stringify(parsed.solvedChallenges));
+                        }
+                        if (parsed.dailyCompletionRecords) {
+                            localStorage.setItem(LS_DAILY_COMPLETION_RECORDS, JSON.stringify(parsed.dailyCompletionRecords));
+                        }
+                        updateHomepageProgressTracker();
+                        alert('Progress restored! Refreshing page...');
+                        window.location.reload();
+                    } catch {
+                        alert('Invalid backup JSON file.');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // AI Coach Button State Helpers
+        function updateAiButtonStates() {
+            const now = Date.now();
+            const inCooldown = now < hintCooldownUntil;
+
+            // Effort Gate for Hint 3
+            const canDebug = lastRunState.ran && !lastRunState.passed;
+            hint3Btn.disabled = !canDebug || inCooldown;
+            if (canDebug && !inCooldown) {
+                hint3Btn.className =
+                    'text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-800 border border-rose-200 hover:border-rose-400 hover:text-rose-700 transition flex items-center gap-1.5';
+                hint3Btn.innerHTML =
+                    '<i class="fa-solid fa-bug text-rose-500"></i><span>Hint 3: Debug My Code</span><span class="text-[10px] text-gray-400">(1⚡)</span>';
+            } else {
+                hint3Btn.className =
+                    'text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5';
+                hint3Btn.innerHTML =
+                    '<i class="fa-solid fa-bug text-rose-300"></i><span>Hint 3: Debug My Code</span><span class="text-[10px]">(Run first • 1⚡)</span>';
+            }
+
+            // Hint 1 & 2 cooldown state
+            [hint1Btn, hint2Btn].forEach((btn) => {
+                btn.disabled = inCooldown;
+                btn.classList.toggle('opacity-50', inCooldown);
+                btn.classList.toggle('cursor-not-allowed', inCooldown);
+            });
+
+            // Code Review unlocked when passed
+            const solved = getSolvedChallengesData();
+            const isPassed =
+                lastRunState.passed ||
+                (currentChallengeData && solved[currentChallengeData.id]?.passed);
+
+            aiReviewBtn.disabled = !isPassed;
+            if (isPassed) {
+                aiReviewBtn.className =
+                    'text-xs font-bold px-3.5 py-2 rounded-xl bg-indigo-600 text-white border border-indigo-600 hover:bg-indigo-700 transition shadow-sm flex items-center gap-1.5 ml-auto';
+                aiReviewBtn.innerHTML =
+                    '<i class="fa-solid fa-code-compare"></i><span>AI Code Review</span><span class="text-[10px] text-indigo-100">(2⚡)</span>';
+            } else {
+                aiReviewBtn.className =
+                    'text-xs font-bold px-3.5 py-2 rounded-xl bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5 ml-auto';
+                aiReviewBtn.innerHTML =
+                    '<i class="fa-solid fa-code-compare"></i><span>AI Code Review</span><span class="text-[10px]">(Pass first • 2⚡)</span>';
+            }
+
+            // Explain Error button
+            if (lastRunState.errorMessage) {
+                explainErrorBtn.classList.remove('hidden');
+            } else {
+                explainErrorBtn.classList.add('hidden');
+            }
+        }
+
+        function startHintCooldown() {
+            hintCooldownUntil = Date.now() + HINT_COOLDOWN_SECONDS * 1000;
+            if (hintCooldownTimer) clearInterval(hintCooldownTimer);
+
+            const tick = () => {
+                const remaining = Math.ceil((hintCooldownUntil - Date.now()) / 1000);
+                if (remaining <= 0) {
+                    clearInterval(hintCooldownTimer);
+                    hintCooldownTimer = null;
+                    aiCooldownLabel.classList.add('hidden');
+                    updateAiButtonStates();
+                } else {
+                    aiCooldownLabel.textContent = `Next hint in ${remaining}s`;
+                    aiCooldownLabel.classList.remove('hidden');
+                    updateAiButtonStates();
+                }
+            };
+            tick();
+            hintCooldownTimer = setInterval(tick, 1000);
+        }
+
+        async function ensureCredits(cost) {
+            const state = getAiCreditsState();
+            if (state.credits >= cost) return true;
+            const granted = await requestRewardedAdCredits();
+            return granted && getAiCreditsState().credits >= cost;
+        }
+
+        function showAiLoading(title) {
+            aiResponseBox.classList.remove('hidden');
+            aiResponseTitle.textContent = title;
+            aiResponseMeta.textContent = 'Thinking...';
+            aiResponseContent.innerHTML =
+                '<div class="flex items-center gap-2 text-indigo-600"><i class="fa-solid fa-spinner fa-spin"></i><span>Asking AcornWise AI Coach...</span></div>';
+        }
+
+        function showAiResult(title, markdownText, metaText) {
+            aiResponseBox.classList.remove('hidden');
+            aiResponseTitle.textContent = title;
+            aiResponseMeta.textContent = metaText;
+            aiResponseContent.innerHTML = renderSimpleMarkdown(markdownText);
+        }
+
+        function showAiError(title, message) {
+            aiResponseBox.classList.remove('hidden');
+            aiResponseTitle.textContent = title;
+            aiResponseMeta.textContent = 'Notice';
+            aiResponseContent.innerHTML = `<p class="text-rose-600 font-medium">${escapeHtml(message)}</p>`;
+        }
+
+        async function requestAiHint(level) {
+            if (!currentChallengeData) return;
+            const cost = 1;
+            const ok = await ensureCredits(cost);
+            if (!ok) return;
+
+            const labels = {
+                1: 'Hint 1: Approach',
+                2: 'Hint 2: Step-by-Step Structure',
+                3: 'Hint 3: Debugging Your Code'
+            };
+            showAiLoading(labels[level]);
+
+            try {
+                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/hint`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problemId: currentChallengeData.id,
+                        title: currentChallengeData.title,
+                        description: currentChallengeData.description_md || '',
+                        level,
+                        code: level === 3 ? editor.getValue() : '',
+                        failedTest: level === 3 ? lastRunState.failedTest : null,
+                        errorMessage: level === 3 ? lastRunState.errorMessage : ''
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showAiError(labels[level], data.error || 'Could not retrieve hint.');
+                    return;
+                }
+
+                // Cached responses cost 0 credits!
+                if (!data.cached) {
+                    setAiCredits(getAiCreditsState().credits - cost);
+                    startHintCooldown();
+                }
+
+                const meta = data.cached
+                    ? 'Cached • 0⚡'
+                    : `${data.model || 'AI Coach'} • -${cost}⚡`;
+                showAiResult(labels[level], data.hint, meta);
+            } catch {
+                showAiError(
+                    labels[level],
+                    'AI Coach server is unreachable right now. Make sure the Azure backend is running.'
+                );
+            }
+        }
+
+        async function requestAiExplainError() {
+            if (!currentChallengeData || !lastRunState.errorMessage) return;
+            const cost = 1;
+            const ok = await ensureCredits(cost);
+            if (!ok) return;
+
+            showAiLoading('Error Explanation');
+            try {
+                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/explain-error`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problemId: currentChallengeData.id,
+                        title: currentChallengeData.title,
+                        code: editor.getValue(),
+                        errorMessage: lastRunState.errorMessage
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showAiError('Error Explanation', data.error || 'Could not explain error.');
+                    return;
+                }
+
+                if (!data.cached) {
+                    setAiCredits(getAiCreditsState().credits - cost);
+                }
+                const meta = data.cached ? 'Cached • 0⚡' : `${data.model || 'AI Coach'} • -${cost}⚡`;
+                showAiResult('Error Explanation', data.explanation, meta);
+            } catch {
+                showAiError(
+                    'Error Explanation',
+                    'AI Coach server is unreachable right now.'
+                );
+            }
+        }
+
+        async function requestAiReview() {
+            if (!currentChallengeData) return;
+            const cost = 2;
+            const ok = await ensureCredits(cost);
+            if (!ok) return;
+
+            showAiLoading('AI Code Review (GPT-6.1 Terra)');
+            try {
+                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/review`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problemId: currentChallengeData.id,
+                        title: currentChallengeData.title,
+                        description: currentChallengeData.description_md || '',
+                        code: editor.getValue()
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showAiError('AI Code Review', data.error || 'Could not generate code review.');
+                    return;
+                }
+
+                if (!data.cached) {
+                    setAiCredits(getAiCreditsState().credits - cost);
+                }
+                const meta = data.cached ? 'Cached • 0⚡' : `${data.model || 'gpt-6.1-terra'} • -${cost}⚡`;
+                showAiResult('AI Code Review', data.review, meta);
+            } catch {
+                showAiError(
+                    'AI Code Review',
+                    'AI Coach server is unreachable right now.'
+                );
+            }
+        }
+
+        hint1Btn.addEventListener('click', () => requestAiHint(1));
+        hint2Btn.addEventListener('click', () => requestAiHint(2));
+        hint3Btn.addEventListener('click', () => requestAiHint(3));
+        explainErrorBtn.addEventListener('click', requestAiExplainError);
+        aiReviewBtn.addEventListener('click', requestAiReview);
+
+        // ====================================================================
+        // Challenge Navigation & Editor Setup
+        // ====================================================================
         const handleSkipChallenge = (challengeId) => {
             if (!challengeId) return;
-        
             const dailySet = JSON.parse(localStorage.getItem(LS_CURRENT_DAILY_SET) || '[]');
             const solvedChallenges = getSolvedChallengesData();
-            const currentIndex = dailySet.findIndex(id => id === challengeId);
-        
+            const currentIndex = dailySet.findIndex((id) => id === challengeId);
+
             if (currentIndex !== -1) {
                 for (let i = currentIndex + 1; i < dailySet.length; i++) {
-                    const nextChallengeId = dailySet[i];
-                    if (!solvedChallenges[nextChallengeId] || !solvedChallenges[nextChallengeId].passed) {
-                        console.log(`DEBUG: Skipping to next unsolved challenge: ${nextChallengeId}`);
-                        loadChallenge(nextChallengeId);
+                    const nextId = dailySet[i];
+                    if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
+                        loadChallenge(nextId);
+                        return;
+                    }
+                }
+                for (let i = 0; i < currentIndex; i++) {
+                    const nextId = dailySet[i];
+                    if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
+                        loadChallenge(nextId);
                         return;
                     }
                 }
             }
-        
-            console.log("DEBUG: No more unsolved challenges to skip to.");
-            const allTodaySolved = dailySet.every(id => solvedChallenges[id] && solvedChallenges[id].passed);
-            if (allTodaySolved) {
-                document.getElementById('status-message').textContent = "🎉 Congratulations! You've completed all of today's challenges! 🎉";
-            } else {
-                document.getElementById('status-message').textContent = "You've reached the end of the list for now!";
-            }
+
+            const allTodaySolved = dailySet.every(
+                (id) => solvedChallenges[id] && solvedChallenges[id].passed
+            );
+            statusMessage.textContent = allTodaySolved
+                ? "🎉 Congratulations! You've completed all 5 of today's challenges!"
+                : "You've reached the end of today's list.";
         };
 
-        statusMessage.textContent = "Initializing editor...";
-        console.log("DEBUG: Creating Monaco editor instance.");
+        statusMessage.textContent = 'Initializing editor...';
         editor = monaco.editor.create(editorContainer, {
             value: '# Welcome to AcornWise Daily Coding Challenges!\n# Select a challenge to begin.',
             language: 'python',
             theme: 'vs-light',
-            automaticLayout: true
+            automaticLayout: true,
+            minimap: { enabled: false },
+            fontSize: 14
+        });
+
+        // Ctrl/Cmd + Enter shortcut to run code
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+            runCode();
         });
 
         statusMessage.textContent = 'Fetching challenges...';
-        console.log("DEBUG: Fetching all challenge metadata.");
 
         async function fetchAllMetadata() {
             const cachedMetadata = localStorage.getItem(LS_ALL_METADATA_CACHE);
             if (cachedMetadata) {
-                console.log("DEBUG: Loading all metadata from cache.");
                 try {
                     const parsed = JSON.parse(cachedMetadata);
-                    if (Array.isArray(parsed)) return parsed;
-                } catch (e) {
-                    console.warn("DEBUG: Failed to parse cached metadata, fetching from server.");
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                } catch {
                     localStorage.removeItem(LS_ALL_METADATA_CACHE);
                 }
             }
-            
-            console.log("DEBUG: Fetching all metadata from server by category.");
-            let allMetadata = [];
+
+            const allMetadata = [];
             for (const category of CATEGORIES) {
                 try {
                     const response = await fetch(`questions/${category}.json`);
                     const questions = await response.json();
                     if (Array.isArray(questions)) {
-                        const metadata = questions.map(q => ({ id: q.id, title: q.title, category: q.category }));
-                        allMetadata.push(...metadata);
+                        allMetadata.push(
+                            ...questions.map((q) => ({
+                                id: q.id,
+                                title: q.title,
+                                category: q.category
+                            }))
+                        );
                     }
                 } catch (error) {
                     console.error(`Failed to fetch metadata for category: ${category}`, error);
                 }
             }
-            
+
             localStorage.setItem(LS_ALL_METADATA_CACHE, JSON.stringify(allMetadata));
             return allMetadata;
         }
 
         const allMetadata = await fetchAllMetadata();
-        console.log(`DEBUG: Fetched ${allMetadata.length} total metadata records.`);
 
-        async function selectDailyChallenges(metadata) {
-            console.log("DEBUG: Selecting daily challenges.");
-            if (!Array.isArray(metadata) || metadata.length === 0) {
-                console.error("Cannot select challenges, metadata is empty or not an array:", metadata);
-                return [];
-            }
-
+        function selectDailyChallenges(metadata) {
+            if (!Array.isArray(metadata) || metadata.length === 0) return [];
             const solvedChallenges = getSolvedChallengesData();
-            const unsolved = metadata.filter(m => m && m.id && (!solvedChallenges[m.id] || !solvedChallenges[m.id].passed));
-            const solved = metadata.filter(m => m && m.id && solvedChallenges[m.id] && solvedChallenges[m.id].passed);
+            const unsolved = metadata.filter(
+                (m) => m && m.id && (!solvedChallenges[m.id] || !solvedChallenges[m.id].passed)
+            );
+            const solved = metadata.filter(
+                (m) => m && m.id && solvedChallenges[m.id] && solvedChallenges[m.id].passed
+            );
 
-            let selected = [];
-            let availableUnsolved = [...unsolved];
-
-            // 1. Add all unsolved challenges first
-            selected.push(...availableUnsolved);
-
-            // 2. If we still need more questions, add from the solved pool
+            let selected = [...unsolved];
             if (selected.length < 5) {
-                let availableSolved = [...solved];
-                // Shuffle solved to make the selection random
-                availableSolved.sort(() => 0.5 - Math.random());
-                
+                const availableSolved = [...solved].sort(() => 0.5 - Math.random());
                 while (selected.length < 5 && availableSolved.length > 0) {
                     const choice = availableSolved.pop();
-                    if (choice && !selected.find(s => s.id === choice.id)) {
-                         selected.push(choice);
+                    if (choice && !selected.find((s) => s.id === choice.id)) {
+                        selected.push(choice);
                     }
                 }
             }
-
-            // 3. If there are more than 5, shuffle and slice
             if (selected.length > 5) {
-                 selected.sort(() => 0.5 - Math.random()); // Shuffle the array
-                 selected = selected.slice(0, 5); // Take the first 5
+                selected.sort(() => 0.5 - Math.random());
+                selected = selected.slice(0, 5);
             }
-            
-            // 4. Return just the IDs
-            const selectedIds = selected.map(s => s.id);
-            console.log("DEBUG: Selected daily set:", selectedIds);
-            return selectedIds;
+            return selected.map((s) => s.id);
         }
-        
-        const today = new Date().toISOString().slice(0, 10);
-        challengeDateEl.textContent = `Today's challenges for ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
-        const lastSelectionTimestamp = localStorage.getItem(LS_LAST_DAILY_SELECTION_TIMESTAMP);
 
+        const today = getLocalDateKey();
+        challengeDateEl.textContent = new Date().toLocaleDateString('en-AU', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        const lastSelectionTimestamp = localStorage.getItem(LS_LAST_DAILY_SELECTION_TIMESTAMP);
         if (lastSelectionTimestamp !== today) {
-            console.log("DEBUG: New day, selecting new challenges.");
-            const dailySet = await selectDailyChallenges(allMetadata);
+            const dailySet = selectDailyChallenges(allMetadata);
             localStorage.setItem(LS_CURRENT_DAILY_SET, JSON.stringify(dailySet));
             localStorage.setItem(LS_LAST_DAILY_SELECTION_TIMESTAMP, today);
-        } else {
-            console.log("DEBUG: Challenges for today already selected.");
         }
 
         const dailySetIds = JSON.parse(localStorage.getItem(LS_CURRENT_DAILY_SET) || '[]');
         const solvedChallenges = getSolvedChallengesData();
-        console.log("DEBUG: Rendering challenge list.");
 
-        challengeListDiv.innerHTML = dailySetIds.map(id => {
-            const metadata = allMetadata.find(m => m.id === id);
-            if (!metadata) return ''; 
-            const isPassed = solvedChallenges[id] && solvedChallenges[id].passed;
-            return `<a href="#" class="challenge-link block p-2 rounded-md hover:bg-gray-100 ${isPassed ? 'passed' : ''}" data-challenge-id="${id}">${metadata.title} ${isPassed ? '<span class="tick-mark">✅</span>' : ''}</a>`;
-        }).join('');
+        challengeListDiv.innerHTML = dailySetIds
+            .map((id, idx) => {
+                const metadata = allMetadata.find((m) => m.id === id);
+                if (!metadata) return '';
+                const isPassed = solvedChallenges[id] && solvedChallenges[id].passed;
+                return `
+                    <a href="?q=${encodeURIComponent(id)}" class="challenge-link block p-3 rounded-xl border border-gray-100 hover:bg-indigo-50/50 transition ${isPassed ? 'passed bg-gray-50' : 'bg-white'}" data-challenge-id="${id}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-semibold text-gray-800 truncate">${idx + 1}. ${escapeHtml(metadata.title)}</span>
+                            ${isPassed ? '<span class="tick-mark text-sm">✅</span>' : ''}
+                        </div>
+                        <span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600">${escapeHtml(metadata.category)}</span>
+                    </a>
+                `;
+            })
+            .join('');
 
-        document.querySelectorAll('.challenge-link').forEach(link => {
+        document.querySelectorAll('.challenge-link').forEach((link) => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                const challengeId = e.currentTarget.dataset.challengeId;
-                console.log(`DEBUG: Challenge link clicked for ID: ${challengeId}`);
-                loadChallenge(challengeId);
+                const id = e.currentTarget.dataset.challengeId;
+                const url = new URL(window.location.href);
+                url.searchParams.set('q', id);
+                window.history.replaceState({}, '', url.toString());
+                loadChallenge(id);
             });
         });
-        
-        const firstUnsolvedId = dailySetIds.find(id => !solvedChallenges[id] || !solvedChallenges[id].passed);
-        if (firstUnsolvedId) {
-            console.log(`DEBUG: Auto-loading first unsolved challenge: ${firstUnsolvedId}`);
-            loadChallenge(firstUnsolvedId);
-        } else if (dailySetIds.length > 0) {
-            console.log("DEBUG: All challenges solved for today. Loading the first one for review.");
-            loadChallenge(dailySetIds[0]);
-        } else {
-             console.log("DEBUG: No daily challenges found to auto-load.");
+
+        // Load challenge from URL param (?q=...) or first unsolved
+        const urlQ = new URLSearchParams(window.location.search).get('q');
+        const initialId =
+            (urlQ && dailySetIds.includes(urlQ) && urlQ) ||
+            dailySetIds.find((id) => !solvedChallenges[id] || !solvedChallenges[id].passed) ||
+            dailySetIds[0];
+
+        if (initialId) {
+            loadChallenge(initialId);
         }
 
-        statusMessage.textContent = 'Ready! Select a challenge.';
-        console.log("DEBUG: initializeApp() completed.");
+        statusMessage.textContent = 'Ready to code!';
 
         async function loadChallenge(id) {
-            console.log(`DEBUG: Loading challenge with ID: ${id}`);
-            
-            document.querySelectorAll('.challenge-link').forEach(link => {
-                link.classList.remove('bg-indigo-100', 'text-indigo-700', 'font-semibold');
+            document.querySelectorAll('.challenge-link').forEach((link) => {
+                link.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/70');
             });
             const currentLink = document.querySelector(`.challenge-link[data-challenge-id="${id}"]`);
             if (currentLink) {
-                currentLink.classList.add('bg-indigo-100', 'text-indigo-700', 'font-semibold');
+                currentLink.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/70');
             }
 
-            const metadata = allMetadata.find(m => m.id === id);
+            const metadata = allMetadata.find((m) => m.id === id);
             if (!metadata) {
-                console.error("Could not find metadata for challenge ID:", id);
-                challengeTitle.textContent = "Error: Challenge not found.";
+                challengeTitle.textContent = 'Error: Challenge not found.';
                 return;
             }
             challengeTitle.textContent = metadata.title;
+            categoryBadge.textContent = metadata.category;
+            categoryBadge.classList.remove('hidden');
 
-            markdownContentDiv.innerHTML = "<p>Loading description...</p>";
-            testCasesArea.innerHTML = "";
-            outputArea.innerHTML = "<pre>Output will be shown here...</pre>";
-            editor.setValue("# Loading starter code...");
+            // Reset per-challenge UI state
+            lastRunState = { ran: false, passed: false, failedTest: null, errorMessage: '' };
+            aiResponseBox.classList.add('hidden');
+            nextChallengeBtn.classList.add('hidden');
+            testCaseResultDiv.classList.add('hidden');
+            markdownContentDiv.innerHTML = '<p>Loading description...</p>';
+            testCasesArea.innerHTML = '';
+            outputArea.innerHTML = '<pre>Output will be shown here...</pre>';
+            editor.setValue('# Loading starter code...');
 
             const cacheKey = `${LS_QUESTION_FILE_CACHE_PREFIX}${id}`;
             let challenge;
             const cachedChallenge = localStorage.getItem(cacheKey);
-
             if (cachedChallenge) {
-                console.log(`DEBUG: Loading challenge ${id} from cache.`);
                 challenge = JSON.parse(cachedChallenge);
             } else {
-                console.log(`DEBUG: Fetching challenge ${id} from server.`);
                 const response = await fetch(`questions/${metadata.category}.json`);
                 const questions = await response.json();
-                challenge = questions.find(q => q.id === id);
+                challenge = questions.find((q) => q.id === id);
                 localStorage.setItem(cacheKey, JSON.stringify(challenge));
             }
 
             currentChallengeData = challenge;
-            
-            const descriptionHTML = (challenge.description_md || "")
-                .replace(/\\n/g, "\n").replace(/\\t/g, "\t")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
+
+            const descriptionHTML = (challenge.description_md || '')
+                .replace(/\\n/g, '\n')
+                .replace(/\\t/g, '\t')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                 .replace(/\n/g, '<br>');
             markdownContentDiv.innerHTML = descriptionHTML;
-            
+
             const editorContentKey = `${LS_EDITOR_CONTENT_PREFIX}${id}`;
-            const solvedChallenges = getSolvedChallengesData();
-            const isSolved = solvedChallenges[id] && solvedChallenges[id].passed;
+            const solved = getSolvedChallengesData();
+            const isSolved = solved[id] && solved[id].passed;
 
-            if (isSolved) {
-                // This is a previously solved question reappearing in the daily set.
-                // As requested, reset its code to the starter template.
-                console.log(`DEBUG: Challenge ${id} is already solved. Resetting editor to starter code.`);
-                localStorage.removeItem(editorContentKey);
-                editor.setValue(challenge.starter_code || '');
-            } else {
-                // This is an unsolved question. Load any saved progress.
-                const savedEditorContent = localStorage.getItem(editorContentKey);
-                editor.setValue(savedEditorContent || challenge.starter_code || '');
-            }
+            const savedEditorContent = localStorage.getItem(editorContentKey);
+            editor.setValue(savedEditorContent || challenge.starter_code || '');
 
-            if(typeListener) typeListener.dispose();
+            if (typeListener) typeListener.dispose();
             typeListener = editor.onDidChangeModelContent(() => {
                 localStorage.setItem(editorContentKey, editor.getValue());
+                if (autosaveStatus) autosaveStatus.textContent = 'Saved just now';
             });
-            
+
+            skipChallengeBtn.style.display = isSolved ? 'none' : '';
             if (isSolved) {
-                skipChallengeBtn.style.display = 'none';
-            } else {
-                skipChallengeBtn.style.display = '';
+                nextChallengeBtn.classList.remove('hidden');
             }
 
-            const testCasesHTML = (currentChallengeData.test_cases || []).map((tc, index) => {
-                const formattedInput = tc.input.join(', ').replace(/\\n/g, "\n").replace(/\\t/g, "\t");
-                const expectedStr = String(tc.expected_output).replace(/\\n/g, "\n").replace(/\\t/g, "\t");
-                return `
-                    <div id="test-case-container-${index}" class="p-2 border rounded-md bg-gray-50">
-                        <strong>Test ${index + 1}</strong>
-                        <pre class="text-xs mt-1" id="test-case-details-${index}">Input: ${formattedInput}\nExpected: ${expectedStr}</pre>
-                    </div>
-                `;
-            }).join('');
+            const testCasesHTML = (currentChallengeData.test_cases || [])
+                .map((tc, index) => {
+                    const formattedInput = tc.input
+                        .join(', ')
+                        .replace(/\\n/g, '\n')
+                        .replace(/\\t/g, '\t');
+                    const expectedStr = String(tc.expected_output)
+                        .replace(/\\n/g, '\n')
+                        .replace(/\\t/g, '\t');
+                    return `
+                        <div id="test-case-container-${index}" class="p-3 border border-gray-200 rounded-xl bg-gray-50">
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-xs uppercase tracking-wider text-gray-700">Test ${index + 1}</strong>
+                                <span id="test-case-status-${index}" class="text-xs font-semibold text-gray-400">Not run</span>
+                            </div>
+                            <pre class="text-xs text-gray-700 whitespace-pre-wrap" id="test-case-details-${index}">Input: ${escapeHtml(formattedInput)}\nExpected: ${escapeHtml(expectedStr)}</pre>
+                            <div id="test-case-diff-${index}" class="hidden mt-2 p-2 rounded-lg bg-white border border-red-100 font-mono text-xs overflow-x-auto"></div>
+                        </div>
+                    `;
+                })
+                .join('');
             testCasesArea.innerHTML = testCasesHTML;
 
-            document.getElementById('test-case-result').textContent = '';
-            console.log(`DEBUG: Challenge ${id} loaded successfully.`);
+            updateAiButtonStates();
         }
 
-        async function runCode() {
-            if (!currentChallengeData || !pyodide) return;
-            const code = editor.getValue();
-            outputArea.innerHTML = '<pre>Running...</pre>';
-            
-            try {
-                const results = await Promise.all(currentChallengeData.test_cases.map(async (tc) => {
-                    const inputStr = tc.input.join('\n');
-                    pyodide.globals.set("input_data", inputStr);
-                    const pythonCode = `
+        async function executePythonWithInput(code, inputStr) {
+            pyodide.globals.set('input_data', inputStr);
+            const pythonCode = `
 import sys, io
 sys.stdin = io.StringIO(input_data)
 output_capture = io.StringIO()
@@ -430,13 +1038,26 @@ try:
 finally:
     sys.stdout = sys.__stdout__
 output_capture.getvalue()
-                    `;
-                    return await pyodide.runPythonAsync(pythonCode);
-                }));
+            `;
+            return await pyodide.runPythonAsync(pythonCode);
+        }
+
+        async function runCode() {
+            if (!currentChallengeData || !pyodide) return;
+            switchTab('tests');
+            const code = editor.getValue();
+            outputArea.innerHTML = '<pre>Running tests...</pre>';
+            lastRunState = { ran: true, passed: false, failedTest: null, errorMessage: '' };
+
+            try {
+                const results = await Promise.all(
+                    currentChallengeData.test_cases.map((tc) =>
+                        executePythonWithInput(code, tc.input.join('\n'))
+                    )
+                );
 
                 if (results && results.length > 0) {
-                    const sanitizedOutput = (results[0] || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                    outputArea.innerHTML = `<pre>${sanitizedOutput}</pre>`;
+                    outputArea.innerHTML = `<pre>${escapeHtml(results[0] || '')}</pre>`;
                 } else {
                     outputArea.innerHTML = '<pre>No output was produced.</pre>';
                 }
@@ -447,58 +1068,130 @@ output_capture.getvalue()
                     const expected = tc.expected_output.toString().trim();
                     const actual = actualOutput.toString().trim();
                     const passed = actual === expected;
-                    if (!passed) allPassed = false;
+
+                    if (!passed) {
+                        allPassed = false;
+                        if (!lastRunState.failedTest) {
+                            lastRunState.failedTest = { input: tc.input, expected, actual };
+                        }
+                    }
 
                     const container = document.getElementById(`test-case-container-${i}`);
+                    const statusBadge = document.getElementById(`test-case-status-${i}`);
                     const details = document.getElementById(`test-case-details-${i}`);
+                    const diffBox = document.getElementById(`test-case-diff-${i}`);
+
                     if (container && details) {
-                        container.className = `p-2 border rounded-md ${passed ? 'bg-green-50' : 'bg-red-50'}`;
+                        container.className = `p-3 border rounded-xl ${
+                            passed
+                                ? 'bg-green-50/70 border-green-200'
+                                : 'bg-red-50/70 border-red-200'
+                        }`;
+                        if (statusBadge) {
+                            statusBadge.textContent = passed ? 'Passed ✓' : 'Failed ✗';
+                            statusBadge.className = `text-xs font-bold ${
+                                passed ? 'text-green-700' : 'text-red-700'
+                            }`;
+                        }
                         details.textContent = `Input: ${tc.input.join(', ')}\nExpected: ${expected}\nActual: ${actual}`;
+                        if (diffBox) {
+                            if (!passed) {
+                                diffBox.innerHTML = renderDiffHtml(expected, actual);
+                                diffBox.classList.remove('hidden');
+                            } else {
+                                diffBox.classList.add('hidden');
+                            }
+                        }
                     }
                 });
 
-                const resultDiv = document.getElementById('test-case-result');
-                resultDiv.textContent = allPassed ? 'All tests passed!' : 'Some tests failed.';
-                resultDiv.className = `text-center font-semibold p-2 rounded-md ${allPassed ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                testCaseResultDiv.classList.remove('hidden');
+                testCaseResultDiv.textContent = allPassed
+                    ? 'All tests passed! Great job — try AI Code Review or move to the next challenge.'
+                    : 'Some tests failed. Check the highlighted diff above or ask AI Coach for a hint.';
+                testCaseResultDiv.className = `mt-4 text-center text-sm font-semibold p-3 rounded-xl ${
+                    allPassed ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                }`;
+
+                lastRunState.passed = allPassed;
 
                 if (allPassed) {
+                    nextChallengeBtn.classList.remove('hidden');
                     const solved = getSolvedChallengesData();
-                    const isAlreadySolved = solved[currentChallengeData.id] && solved[currentChallengeData.id].passed;
+                    const isAlreadySolved =
+                        solved[currentChallengeData.id] && solved[currentChallengeData.id].passed;
 
                     if (!isAlreadySolved) {
-                        solved[currentChallengeData.id] = { passed: true, timestamp: new Date().toISOString() };
+                        solved[currentChallengeData.id] = {
+                            passed: true,
+                            timestamp: new Date().toISOString()
+                        };
                         localStorage.setItem(LS_SOLVED_CHALLENGES, JSON.stringify(solved));
                         const records = getDailyCompletionRecords();
-                        const todayStr = new Date().toISOString().slice(0, 10);
+                        const todayStr = getLocalDateKey();
                         records[todayStr] = (records[todayStr] || 0) + 1;
                         localStorage.setItem(LS_DAILY_COMPLETION_RECORDS, JSON.stringify(records));
                         updateHomepageProgressTracker();
-                        const link = document.querySelector(`.challenge-link[data-challenge-id="${currentChallengeData.id}"]`);
+
+                        const link = document.querySelector(
+                            `.challenge-link[data-challenge-id="${currentChallengeData.id}"]`
+                        );
                         if (link && !link.querySelector('.tick-mark')) {
                             link.classList.add('passed');
-                            link.innerHTML += ' <span class="tick-mark">✅</span>';
+                            const row = link.querySelector('div');
+                            if (row) row.insertAdjacentHTML('beforeend', '<span class="tick-mark text-sm">✅</span>');
                         }
                     }
-                    
-                    setTimeout(() => {
-                        handleSkipChallenge(currentChallengeData.id);
-                    }, 1500); 
                 }
             } catch (error) {
-                outputArea.innerHTML = `<pre class="text-red-500">${error}</pre>`;
+                lastRunState.errorMessage = String(error);
+                outputArea.innerHTML = `<pre class="text-red-600">${escapeHtml(error)}</pre>`;
+                testCaseResultDiv.classList.remove('hidden');
+                testCaseResultDiv.textContent =
+                    'Runtime or syntax error occurred. Click "Explain This Error" above Output for help!';
+                testCaseResultDiv.className =
+                    'mt-4 text-center text-sm font-semibold p-3 rounded-xl bg-red-100 text-red-800';
+            } finally {
+                updateAiButtonStates();
+            }
+        }
+
+        async function runCustomInput() {
+            if (!pyodide) return;
+            const code = editor.getValue();
+            const stdinStr = customStdinInput.value || '';
+            outputArea.innerHTML = '<pre>Running with custom input...</pre>';
+            lastRunState.errorMessage = '';
+
+            try {
+                const out = await executePythonWithInput(code, stdinStr);
+                outputArea.innerHTML = `<pre>${escapeHtml(out || '(no output)')}</pre>`;
+            } catch (error) {
+                lastRunState.errorMessage = String(error);
+                outputArea.innerHTML = `<pre class="text-red-600">${escapeHtml(error)}</pre>`;
+            } finally {
+                updateAiButtonStates();
             }
         }
 
         runCodeBtn.addEventListener('click', runCode);
+        runCustomBtn.addEventListener('click', runCustomInput);
+        nextChallengeBtn.addEventListener('click', () => {
+            if (currentChallengeData) handleSkipChallenge(currentChallengeData.id);
+        });
+        resetCodeBtn.addEventListener('click', () => {
+            if (!currentChallengeData) return;
+            const editorContentKey = `${LS_EDITOR_CONTENT_PREFIX}${currentChallengeData.id}`;
+            localStorage.removeItem(editorContentKey);
+            editor.setValue(currentChallengeData.starter_code || '');
+            if (autosaveStatus) autosaveStatus.textContent = 'Reset to starter';
+        });
         retryChallengeBtn.addEventListener('click', () => {
             if (!currentChallengeData) return;
             const id = currentChallengeData.id;
             const solved = getSolvedChallengesData();
             delete solved[id];
             localStorage.setItem(LS_SOLVED_CHALLENGES, JSON.stringify(solved));
-            
-            // The user's written code is now preserved on retry.
-            // localStorage.removeItem(`${LS_EDITOR_CONTENT_PREFIX}${id}`);
 
             const link = document.querySelector(`.challenge-link[data-challenge-id="${id}"]`);
             if (link) {
@@ -514,7 +1207,5 @@ output_capture.getvalue()
         });
 
         updateHomepageProgressTracker();
-        setInterval(updateHomepageProgressTracker, 5000);
     }
 });
-

@@ -3,114 +3,321 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Coding Challenge | Python, Logic & Bebras Thinking | AcornWise</title>
-    <meta name="description" content="Solve a new Python coding or logic puzzle every day. Build a consistent habit of algorithmic thinking and prepare for Bebras, AIO, and other informatics challenges.">
-    <meta name="keywords" content="daily coding challenge, Python puzzles, logic puzzles, Bebras training, algorithmic thinking, competitive programming practice, free coding resources">
+    <title>Daily Python Coding Challenge &amp; AI Coach | AcornWise</title>
+    <meta name="description" content="Solve 5 Python Basics coding challenges every day with an interactive in-browser editor, instant test feedback, and AI-powered hints and code reviews.">
+    <meta name="keywords" content="daily Python challenge, Python Basics practice, AI code review, Python hints, free coding resources, AcornWise">
+    <link rel="canonical" href="https://acornwise.com.au/daily_challenge.html">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs/loader.min.js"></script>
     <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7669371125149782" crossorigin="anonymous"></script>
+    <!-- Google Publisher Tag (GPT) for Web Rewarded Ads (Strategy B) -->
+    <script async src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
+
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .editor-container { height: 60vh; min-height: 400px; }
+        .editor-container { height: 52vh; min-height: 360px; }
         .challenge-link.passed { text-decoration: line-through; color: #6b7280; }
-        .tick-mark { color: #22c55e; }
+        .tick-mark { color: #16a34a; }
+        .heatmap-cell { width: 11px; height: 11px; border-radius: 2px; }
+        .diff-del { background-color: #fee2e2; color: #991b1b; padding: 0 2px; border-radius: 2px; }
+        .diff-add { background-color: #dcfce7; color: #166534; padding: 0 2px; border-radius: 2px; }
+        .ai-markdown pre { background: #111827; color: #f9fafb; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0; font-size: 0.8rem; }
+        .ai-markdown code { background: #eef2ff; color: #3730a3; padding: 1px 4px; border-radius: 4px; font-size: 0.85em; }
+        .ai-markdown pre code { background: transparent; color: inherit; padding: 0; }
+        .ai-markdown ul { list-style: disc; padding-left: 1.25rem; margin: 6px 0; }
+        .ai-markdown ol { list-style: decimal; padding-left: 1.25rem; margin: 6px 0; }
     </style>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7669371125149782"
-     crossorigin="anonymous"></script>
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
     <!-- Header Placeholder -->
     <div id="header-placeholder"></div>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 lg:px-8 py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Left Column: Challenge List and Progress -->
-            <aside class="left-column lg:col-span-1 bg-white p-6 rounded-xl shadow-md h-fit">
-                <h2 id="challenge-date" class="text-xl font-bold text-gray-900 mb-4">Today's Challenges</h2>
-                <div id="challenge-list" class="space-y-2 mb-6">
-                    <!-- Daily challenges will be dynamically inserted here -->
+    <main class="container mx-auto px-4 lg:px-8 py-8 flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left Column: Challenge List, Progress, Heatmap & Sidebar Ad -->
+            <aside class="lg:col-span-4 xl:col-span-3 space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-lg font-bold text-gray-900">Today's Challenges</h2>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">5 Daily</span>
+                    </div>
+                    <p id="challenge-date" class="text-xs text-gray-500 mb-4">Loading date...</p>
+
+                    <div id="challenge-list" class="space-y-2 mb-6">
+                        <!-- Daily challenges will be dynamically inserted here -->
+                    </div>
+
+                    <!-- Progress Tracker -->
+                    <div class="pt-5 border-t border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-800 mb-3 text-center uppercase tracking-wider">Your Progress</h3>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-2 rounded-xl bg-indigo-50/60">
+                                <div class="font-extrabold text-xl text-indigo-600" id="today-progress">0%</div>
+                                <div class="text-[11px] text-gray-500">Today</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-amber-50/70">
+                                <div class="font-extrabold text-xl text-amber-600" id="streak">0</div>
+                                <div class="text-[11px] text-gray-500">Day Streak</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-green-50/70">
+                                <div class="font-extrabold text-xl text-green-600" id="total-solved">0</div>
+                                <div class="text-[11px] text-gray-500">Solved</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center mt-2 text-xs text-gray-500">
+                            <div>Day <strong id="current-day" class="text-gray-800">0</strong></div>
+                            <div>Partial <strong id="partially-solved" class="text-gray-800">0</strong></div>
+                            <div><strong id="remaining-days" class="text-gray-800">365</strong> left</div>
+                        </div>
+
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-4">
+                            <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-center text-xs text-gray-600 mt-3">
+                            Complete <strong>5 questions</strong> today to keep your streak alive!
+                        </p>
+                    </div>
+
+                    <!-- 90-Day Activity Heatmap -->
+                    <div class="pt-5 mt-5 border-t border-gray-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Last 90 Days</h4>
+                            <div class="flex items-center gap-1 text-[10px] text-gray-400">
+                                <span>Less</span>
+                                <span class="heatmap-cell bg-gray-100 inline-block"></span>
+                                <span class="heatmap-cell bg-indigo-200 inline-block"></span>
+                                <span class="heatmap-cell bg-indigo-400 inline-block"></span>
+                                <span class="heatmap-cell bg-indigo-600 inline-block"></span>
+                                <span>More</span>
+                            </div>
+                        </div>
+                        <div id="activity-heatmap" class="flex flex-wrap gap-1 justify-start"></div>
+                    </div>
+
+                    <!-- Export / Import Backup -->
+                    <div class="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <button id="export-progress-btn" type="button" class="flex-1 text-xs font-semibold text-gray-600 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 py-2 px-3 rounded-lg transition">
+                            <i class="fa-solid fa-download mr-1"></i>Backup
+                        </button>
+                        <label for="import-progress-input" class="flex-1 text-center cursor-pointer text-xs font-semibold text-gray-600 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 py-2 px-3 rounded-lg transition">
+                            <i class="fa-solid fa-upload mr-1"></i>Restore
+                        </label>
+                        <input id="import-progress-input" type="file" accept="application/json" class="hidden">
+                    </div>
                 </div>
-                <div class="progress-tracker-wrapper mt-6 pt-6 border-t">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4 text-center">Your Progress Tracker</h3>
-                    <div class="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                            <div class="font-bold text-2xl text-indigo-600" id="today-progress">0 %</div>
-                            <div class="text-xs text-gray-500">Today's Progress</div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-2xl" id="current-day">0</div>
-                            <div class="text-xs text-gray-500">Current Day</div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-2xl" id="streak">0</div>
-                            <div class="text-xs text-gray-500">Day Streak</div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-2xl" id="partially-solved">0</div>
-                            <div class="text-xs text-gray-500">Partial Days</div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-2xl" id="total-solved">0</div>
-                            <div class="text-xs text-gray-500">Questions Solved</div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-2xl" id="remaining-days">365</div>
-                            <div class="text-xs text-gray-500">Days Remaining</div>
-                        </div>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4">
-                        <div class="bg-indigo-600 h-2.5 rounded-full" id="progress-fill" style="width: 0%"></div>
-                    </div>
-                    <p class="text-center text-sm text-gray-600 mt-3">
-                        <strong>Today's Goal:</strong> Complete 5 questions to maintain your streak! 🔥
-                    </p>
+
+                <!-- Policy-Safe Sidebar AdSense Slot (Separated from interactive controls) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Sponsored</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-7669371125149782"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
                 </div>
             </aside>
 
-            <!-- Right Column: Editor and Results -->
-            <div class="right-column lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
-                <div id="status-message" class="mb-4 text-center text-indigo-600 font-semibold"></div>
-                <h2 id="challenge-title" class="text-3xl font-bold text-gray-900 mb-4">Select a Challenge</h2>
-                <div id="markdown-content" class="prose max-w-none text-gray-700 leading-relaxed mb-6">
-                    <!-- Challenge description will be dynamically inserted here -->
-                </div>
-                <div id="editor-container" class="editor-container border rounded-lg"></div>
-                <div class="flex flex-col sm:flex-row gap-4 my-4">
-                    <button id="run-code-btn" class="flex-1 bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-indigo-700 transition">Run Code</button>
-                    <button id="retry-challenge-btn" class="flex-1 bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300 transition">Retry</button>
-                    <button id="skip-challenge-btn" class="flex-1 bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg hover:bg-gray-800 transition">Skip</button>
-                </div>
-
-                <!-- Test Cases and Output Section -->
-                <div class="mt-8">
-                    <!-- Test Cases Section -->
-                    <div>
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Test Cases</h3>
-                        <div id="test-cases-area" class="space-y-2">
-                            <!-- Test cases will be dynamically inserted here -->
+            <!-- Right Column: Problem, Editor, AI Coach, Test Cases & Output -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <!-- Top Status & AI Credits Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-gray-100">
+                        <div class="flex items-center gap-2">
+                            <span id="challenge-category-badge" class="hidden text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700"></span>
+                            <span id="status-message" class="text-xs font-semibold text-indigo-600">Loading Python environment...</span>
                         </div>
-                        <div id="test-case-result" class="mt-4 text-center font-semibold p-2 rounded-md"></div>
-                    </div>
 
-                    <!-- Output Section -->
-                    <div class="mt-6">
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Output</h3>
-                        <div id="output-area" class="w-full min-h-[100px] p-4 border bg-gray-50 border-gray-200 rounded-md font-mono text-sm whitespace-pre-wrap">
-                            <pre>Output will be shown here...</pre>
+                        <!-- AI Credits & Rewarded Ad Trigger -->
+                        <div class="flex items-center gap-2">
+                            <span id="ai-credits-badge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-bolt text-amber-500"></i>
+                                <span id="ai-credits-count">2</span> AI Credits
+                            </span>
+                            <button id="watch-ad-credits-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+                                <i class="fa-solid fa-play-circle"></i>
+                                <span>Watch Ad (+3 Credits)</span>
+                            </button>
                         </div>
                     </div>
+
+                    <!-- Problem Title & Description -->
+                    <h1 id="challenge-title" class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">Select a Challenge</h1>
+                    <div id="markdown-content" class="prose max-w-none text-gray-700 text-sm md:text-base leading-relaxed mb-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <!-- Challenge description will be dynamically inserted here -->
+                    </div>
+
+                    <!-- Editor Toolbar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs text-gray-500">
+                        <div class="flex items-center gap-3">
+                            <span class="font-semibold text-gray-700"><i class="fab fa-python text-yellow-500 mr-1"></i>Python 3 (Pyodide)</span>
+                            <span class="hidden sm:inline text-gray-400">Shortcut: <kbd class="px-1.5 py-0.5 bg-gray-100 border rounded text-[10px]">Ctrl/Cmd + Enter</kbd> to run</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="autosave-status" class="text-gray-400">Auto-saved</span>
+                            <button id="reset-code-btn" type="button" class="text-gray-500 hover:text-red-600 font-medium transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Reset Code
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Monaco Editor -->
+                    <div id="editor-container" class="editor-container border border-gray-200 rounded-xl overflow-hidden"></div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="flex flex-wrap gap-3 my-4">
+                        <button id="run-code-btn" type="button" class="flex-1 min-w-[140px] bg-indigo-600 text-white font-bold py-2.5 px-6 rounded-xl hover:bg-indigo-700 transition shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play text-xs"></i>
+                            <span>Run Tests</span>
+                        </button>
+                        <button id="next-challenge-btn" type="button" class="hidden flex-1 min-w-[140px] bg-green-600 text-white font-bold py-2.5 px-6 rounded-xl hover:bg-green-700 transition shadow-sm flex items-center justify-center gap-2">
+                            <span>Next Challenge</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                        <button id="retry-challenge-btn" type="button" class="bg-gray-100 text-gray-700 font-semibold py-2.5 px-5 rounded-xl hover:bg-gray-200 transition">
+                            Retry
+                        </button>
+                        <button id="skip-challenge-btn" type="button" class="bg-gray-800 text-white font-semibold py-2.5 px-5 rounded-xl hover:bg-gray-900 transition">
+                            Skip
+                        </button>
+                    </div>
+
+                    <!-- AI Coaching Panel (Progressive Hints & Code Review) -->
+                    <div id="ai-coach-panel" class="mt-6 p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-blue-50/50 border border-indigo-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-gray-900">AI Python Coach</h3>
+                                    <p class="text-[11px] text-gray-500">Step-by-step hints when stuck &amp; code review after passing</p>
+                                </div>
+                            </div>
+                            <span id="ai-cooldown-label" class="hidden text-xs font-semibold text-indigo-700 bg-white px-2.5 py-1 rounded-full border border-indigo-200"></span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button id="hint-1-btn" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-800 border border-gray-200 hover:border-indigo-400 hover:text-indigo-700 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-lightbulb text-amber-500"></i>
+                                <span>Hint 1: Approach</span>
+                                <span class="text-[10px] text-gray-400">(1⚡)</span>
+                            </button>
+                            <button id="hint-2-btn" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-800 border border-gray-200 hover:border-indigo-400 hover:text-indigo-700 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-list-ol text-blue-500"></i>
+                                <span>Hint 2: Structure</span>
+                                <span class="text-[10px] text-gray-400">(1⚡)</span>
+                            </button>
+                            <button id="hint-3-btn" type="button" disabled title="Run your code at least once first to unlock targeted debugging" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-bug text-rose-400"></i>
+                                <span>Hint 3: Debug My Code</span>
+                                <span class="text-[10px]">(Run first • 1⚡)</span>
+                            </button>
+                            <button id="ai-review-btn" type="button" disabled title="Pass all test cases to unlock AI Code Review" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5 ml-auto">
+                                <i class="fa-solid fa-code-compare"></i>
+                                <span>AI Code Review</span>
+                                <span class="text-[10px]">(Pass first • 2⚡)</span>
+                            </button>
+                        </div>
+
+                        <!-- AI Response Output Box -->
+                        <div id="ai-response-box" class="hidden mt-4 p-4 rounded-xl bg-white border border-indigo-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="ai-response-title" class="text-xs font-bold uppercase tracking-wider text-indigo-700">AI Coach</span>
+                                <span id="ai-response-meta" class="text-[11px] text-gray-400"></span>
+                            </div>
+                            <div id="ai-response-content" class="ai-markdown text-sm text-gray-700 leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <!-- Test Cases / Custom Input Tabs -->
+                    <div class="mt-8">
+                        <div class="flex items-center gap-2 border-b border-gray-200 mb-4">
+                            <button id="tab-tests-btn" type="button" class="px-4 py-2 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600">
+                                Test Cases
+                            </button>
+                            <button id="tab-custom-btn" type="button" class="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 border-b-2 border-transparent">
+                                Custom Input
+                            </button>
+                        </div>
+
+                        <!-- Tab 1: Test Cases -->
+                        <div id="tab-tests-panel">
+                            <div id="test-cases-area" class="space-y-3">
+                                <!-- Test cases will be dynamically inserted here -->
+                            </div>
+                            <div id="test-case-result" class="mt-4 text-center font-semibold p-2.5 rounded-xl hidden"></div>
+                        </div>
+
+                        <!-- Tab 2: Custom Input -->
+                        <div id="tab-custom-panel" class="hidden space-y-3">
+                            <label for="custom-stdin-input" class="block text-xs font-semibold text-gray-600">
+                                Enter custom stdin (one input per line):
+                            </label>
+                            <textarea id="custom-stdin-input" rows="3" placeholder="e.g. 5" class="w-full p-3 border border-gray-200 rounded-xl font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            <button id="run-custom-btn" type="button" class="bg-gray-800 text-white text-sm font-semibold py-2 px-5 rounded-xl hover:bg-gray-900 transition">
+                                <i class="fa-solid fa-terminal mr-1.5"></i>Run with Custom Input
+                            </button>
+                        </div>
+
+                        <!-- Output Section -->
+                        <div class="mt-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">Output</h3>
+                                <button id="explain-error-btn" type="button" class="hidden text-xs font-bold px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                                    <i class="fa-solid fa-circle-question mr-1"></i>Explain This Error (1⚡)
+                                </button>
+                            </div>
+                            <div id="output-area" class="w-full min-h-[100px] p-4 border bg-gray-50 border-gray-200 rounded-xl font-mono text-sm whitespace-pre-wrap overflow-x-auto">
+                                <pre>Output will be shown here...</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Policy-Safe Bottom AdSense Slot (Natural Pause Area) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Sponsored</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-7669371125149782"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
                 </div>
             </div>
         </div>
     </main>
-    <script src="daily_challenge.js"></script>
 
-        <!-- Footer Placeholder -->
+    <!-- Rewarded Ad Preview / Status Modal (Used for No-Fill notice or localhost dev test) -->
+    <div id="reward-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <h3 id="reward-modal-title" class="text-lg font-bold text-gray-900 mb-2">Earn +3 AI Credits</h3>
+            <p id="reward-modal-desc" class="text-sm text-gray-600 mb-5"></p>
+            <div id="reward-modal-progress" class="hidden w-full bg-gray-200 rounded-full h-2 mb-5">
+                <div id="reward-modal-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <button id="reward-modal-close" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gray-100 text-gray-800 font-semibold hover:bg-gray-200 transition">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer Placeholder -->
     <div id="footer-placeholder"></div>
 
+    <script src="daily_challenge.js"></script>
     <script src="main.js"></script>
 </body>
 </html>
-
