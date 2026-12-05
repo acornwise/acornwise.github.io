@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Timetable & Fees - Acornwise</title>
+    <title>2027 Timetable &amp; Fees - AcornWise</title>
+    <meta name="description" content="2027 Class Schedule and Fees at AcornWise Melbourne. View times for Society of Actuaries Financial Mathematics, Beginner/Intermediate, Advanced, and 1:1 Private Tutoring.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -18,45 +19,40 @@
 
     <!-- Header Placeholder -->
     <div id="header-placeholder"></div>
-    
+
     <main>
-        <!-- Page Header -->         
+        <!-- Page Header -->
         <section class="relative bg-cover bg-bottom py-20 md:py-32" style="background-image: url('src/timetable/background.png');">
             <div class="absolute inset-0 bg-black bg-opacity-50"></div>
             <div class="container mx-auto px-6 text-center relative">
-                <h1 class="text-4xl md:text-5xl font-bold text-white">Timetable & Fees</h1>
-                <p class="mt-4 text-lg text-gray-200 max-w-3xl mx-auto">Find a class that fits your schedule. All classes are held in person at our Melbourne location.</p>
+                <span class="inline-block py-1 px-4 rounded-full bg-indigo-500/30 text-indigo-100 border border-indigo-300/40 text-sm font-semibold mb-4">
+                    2027 Academic Year
+                </span>
+                <h1 class="text-4xl md:text-5xl font-bold text-white">2027 Timetable &amp; Fees</h1>
+                <p class="mt-4 text-lg text-gray-200 max-w-3xl mx-auto">View our 2027 class schedule. All classes are held in person at our Melbourne location.</p>
             </div>
         </section>
 
         <!-- Class Schedule Section -->
         <section class="py-16 md:py-24">
             <div class="container mx-auto px-6">
-                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Class Schedule</h2>
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                    
-                    <!-- Intermediate Course Card -->
-                    <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-green-500">
-                        <h3 class="text-2xl font-bold text-gray-900">Intermediate Course</h3>
-                        <p class="text-gray-500 mb-4">Recommended: Years 6-9</p>
-                        <div class="space-y-3 text-gray-700">
-                            <p><strong class="font-semibold">Schedule:</strong> Friday, 5:00 PM - 7:00 PM</p>
-                            <p><strong class="font-semibold">Capacity:</strong> Max 4 Students</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t">
-                             <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
-                                1 Slot Available
-                            </span>
-                        </div>
-                    </div>
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900">2027 Class Schedule</h2>
+                    <p class="mt-3 text-gray-600">All 2027 courses and tutoring slots are currently full. Please contact us to join the waitlist.</p>
+                </div>
 
-                    <!-- Advanced Course Card -->
-                    <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-purple-500">
-                        <h3 class="text-2xl font-bold text-gray-900">Advanced Course</h3>
-                        <p class="text-gray-500 mb-4">Recommended: Years 8-10</p>
-                        <div class="space-y-3 text-gray-700">
-                           <p><strong class="font-semibold">Schedule:</strong> Saturday, 2:00 PM - 4:00 PM</p>
-                           <p><strong class="font-semibold">Capacity:</strong> Max 4 Students</p>
+                <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+
+                    <!-- Society of Actuaries Financial Mathematics Course Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-emerald-500 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <h3 class="text-2xl font-bold text-gray-900">Society of Actuaries Financial Mathematics Course</h3>
+                            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">New</span>
+                        </div>
+                        <p class="text-gray-500 mb-4">Financial Mathematics Preparation</p>
+                        <div class="space-y-3 text-gray-700 flex-grow">
+                            <p><strong class="font-semibold">Schedule:</strong> Monday, 5:00 PM - 7:00 PM</p>
+                            <p><strong class="font-semibold">Capacity:</strong> Max 4 Students</p>
                         </div>
                         <div class="mt-4 pt-4 border-t">
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
@@ -65,11 +61,26 @@
                         </div>
                     </div>
 
-                    <!-- Beginner Course Card -->
-                    <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-indigo-500">
-                        <h3 class="text-2xl font-bold text-gray-900">Beginner Course</h3>
-                        <p class="text-gray-500 mb-4">Recommended: Years 2-5</p>
-                        <div class="space-y-3 text-gray-700">
+                    <!-- Advanced Course Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-purple-500 flex flex-col">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Advanced Course</h3>
+                        <p class="text-gray-500 mb-4">Recommended: Years 8-10</p>
+                        <div class="space-y-3 text-gray-700 flex-grow">
+                            <p><strong class="font-semibold">Schedule:</strong> Saturday, 2:00 PM - 4:00 PM</p>
+                            <p><strong class="font-semibold">Capacity:</strong> Max 4 Students</p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
+                                Currently Full
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Beginner / Intermediate Course Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-indigo-500 flex flex-col">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Beginner / Intermediate Course</h3>
+                        <p class="text-gray-500 mb-4">Recommended: Years 4-6</p>
+                        <div class="space-y-3 text-gray-700 flex-grow">
                             <p><strong class="font-semibold">Schedule:</strong> Saturday, 4:20 PM - 6:20 PM</p>
                             <p><strong class="font-semibold">Capacity:</strong> Max 4 Students</p>
                         </div>
@@ -79,6 +90,25 @@
                             </span>
                         </div>
                     </div>
+
+                    <!-- 1:1 Private Tutoring Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-amber-500 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <h3 class="text-2xl font-bold text-gray-900">1:1 Private Tutoring</h3>
+                            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">New</span>
+                        </div>
+                        <p class="text-gray-500 mb-4">Personalised Individual Coaching</p>
+                        <div class="space-y-3 text-gray-700 flex-grow">
+                            <p><strong class="font-semibold">Schedule:</strong> By Arrangement</p>
+                            <p><strong class="font-semibold">Format:</strong> 1-on-1 Tailored Sessions</p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
+                                Currently Full
+                            </span>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </section>
@@ -88,11 +118,11 @@
             <div class="container mx-auto px-6 text-center max-w-3xl">
                 <h2 class="text-3xl font-bold text-gray-900">Course Fees</h2>
                 <div class="mt-8 bg-indigo-50 p-8 rounded-lg">
-                    <p class="text-4xl font-bold text-indigo-600">$55 <span class="text-2xl text-gray-600 font-normal">+ GST / hour</span></p>
+                    <p class="text-4xl font-bold text-indigo-600">$60 <span class="text-2xl text-gray-600 font-normal">+ GST / hour</span></p>
                     <p class="mt-4 text-gray-700">Fees are billed in 4-week cycles. Materials and platform fees are charged separately.</p>
                 </div>
-                 <a href="contact.html" class="mt-8 inline-block bg-indigo-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 transition transform hover:-translate-y-1">
-                    Contact Us to Enrol
+                <a href="contact.html" class="mt-8 inline-block bg-indigo-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 transition transform hover:-translate-y-1">
+                    Contact Us for Waitlist
                 </a>
             </div>
         </section>
@@ -100,35 +130,41 @@
         <!-- Competition Calendar Section -->
         <section class="py-16 md:py-24">
             <div class="container mx-auto px-6 max-w-4xl">
-                 <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">2026 Competition Calendar</h2>
-                 <div class="bg-white rounded-lg shadow-lg p-8">
-                     <ul class="space-y-4">
-                         <li class="flex items-start pb-4 border-b">
-                             <span class="font-bold text-indigo-600 w-24">March</span>
-                             <p class="font-semibold text-gray-800 ml-4">Bebras Computational Thinking Challenge - Level 1</p>
-                         </li>
-                         <li class="flex items-start py-4 border-b">
-                             <span class="font-bold text-indigo-600 w-24">May</span>
-                             <p class="font-semibold text-gray-800 ml-4">Computational and Algorithmic Thinking (CAT) - Informatics</p>
-                         </li>
-                         <li class="flex items-start py-4 border-b">
-                             <span class="font-bold text-indigo-600 w-24">June</span>
-                             <p class="font-semibold text-gray-800 ml-4">Oxford University Computing Challenge (OUCC)</p>
-                         </li>
-                          <li class="flex items-start py-4 border-b">
-                             <span class="font-bold text-indigo-600 w-24">August</span>
-                             <p class="font-semibold text-gray-800 ml-4">Australian Informatics Olympiad (AIO) - Coding</p>
-                         </li>
-                         <li class="flex items-start py-4 border-b">
-                             <span class="font-bold text-indigo-600 w-24">September</span>
-                             <p class="font-semibold text-gray-800 ml-4">Bebras Computational Thinking Challenge - Level 2</p>
-                         </li>
-                         <li class="flex items-start pt-4">
-                             <span class="font-bold text-indigo-600 w-24">November</span>
-                             <p class="font-semibold text-gray-800 ml-4">Certified Python Developer - Industry Certification</p>
-                         </li>
-                     </ul>
-                 </div>
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">2027 Competition Calendar</h2>
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <ul class="space-y-4">
+                        <li class="flex items-start pb-4 border-b">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">March</span>
+                            <div class="ml-4 space-y-1">
+                                <p class="font-semibold text-gray-800">Bebras Computational Thinking Challenge - Level 1</p>
+                                <p class="font-semibold text-gray-800">Kangourou sans Frontières (KSF) - Mathematics</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start py-4 border-b">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">May</span>
+                            <p class="font-semibold text-gray-800 ml-4">Computational and Algorithmic Thinking (CAT) - Informatics</p>
+                        </li>
+                        <li class="flex items-start py-4 border-b">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">June</span>
+                            <p class="font-semibold text-gray-800 ml-4">Raspberry Pi Foundation Coding Challenge (RPFCC)</p>
+                        </li>
+                        <li class="flex items-start py-4 border-b">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">August</span>
+                            <div class="ml-4 space-y-1">
+                                <p class="font-semibold text-gray-800">Australian Mathematics Competition (AMC) - Mathematics</p>
+                                <p class="font-semibold text-gray-800">Australian Informatics Olympiad (AIO) - Coding</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start py-4 border-b">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">September</span>
+                            <p class="font-semibold text-gray-800 ml-4">Bebras Computational Thinking Challenge - Level 2</p>
+                        </li>
+                        <li class="flex items-start pt-4">
+                            <span class="font-bold text-indigo-600 w-24 shrink-0">November</span>
+                            <p class="font-semibold text-gray-800 ml-4">Certified Python Developer - Industry Certification</p>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </section>
 
@@ -140,4 +176,3 @@
     <script src="main.js"></script>
 </body>
 </html>
-
