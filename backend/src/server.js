@@ -199,7 +199,14 @@ function selectDeployment(purpose, ipDailyCount) {
   return primary;
 }
 
-async function callAzureOpenAI({ messages, maxCompletionTokens = 450, purpose = 'hint', ipDailyCount = 0 }) {
+function selectReasoningEffort(purpose) {
+  if (purpose === 'review') {
+    return process.env.AZURE_OPENAI_REVIEW_REASONING_EFFORT || 'low';
+  }
+  return process.env.AZURE_OPENAI_HINT_REASONING_EFFORT || 'none';
+}
+
+function getAzureRequestConfig(purpose, ipDailyCount) {
   const apiKey = process.env.AZURE_OPENAI_KEY || '';
   if (!apiKey) {
     const err = new Error('AZURE_OPENAI_KEY is not configured on the server.');
@@ -215,12 +222,18 @@ async function callAzureOpenAI({ messages, maxCompletionTokens = 450, purpose = 
   const deployment = selectDeployment(purpose, ipDailyCount);
   const apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2024-06-01';
   const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
+  return { url, apiKey, deployment, reasoningEffort: selectReasoningEffort(purpose) };
+}
+
+async function callAzureOpenAI({ messages, maxCompletionTokens = 450, purpose = 'hint', ipDailyCount = 0 }) {
+  const { url, apiKey, deployment, reasoningEffort } = getAzureRequestConfig(purpose, ipDailyCount);
 
   const response = await axios.post(
     url,
     {
       messages,
-      max_completion_tokens: maxCompletionTokens
+      max_completion_tokens: maxCompletionTokens,
+      reasoning_effort: reasoningEffort
     },
     {
       headers: {
@@ -246,6 +259,88 @@ async function callAzureOpenAI({ messages, maxCompletionTokens = 450, purpose = 
     usage: response.data?.usage || null,
     estimatedCostUsd: Number(estimatedCost.toFixed(6))
   };
+}
+
+async function streamAzureOpenAI({ res, messages, maxCompletionTokens = 450, purpose = 'hint', ipDailyCount = 0, onComplete }) {
+  const { url, apiKey, deployment, reasoningEffort } = getAzureRequestConfig(purpose, ipDailyCount);
+
+  const upstream = await axios.post(
+    url,
+    {
+      messages,
+      max_completion_tokens: maxCompletionTokens,
+      reasoning_effort: reasoningEffort,
+      stream: true,
+      stream_options: { include_usage: true }
+    },
+    {
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json'
+      },
+      responseType: 'stream',
+      timeout: 45000
+    }
+  );
+
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  let buffer = '';
+  let fullContent = '';
+  let finalUsage = null;
+
+  return new Promise((resolve, reject) => {
+    upstream.data.on('data', (chunk) => {
+      buffer += chunk.toString('utf8');
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) continue;
+        const dataStr = line.slice(5).trim();
+        if (!dataStr || dataStr === '[DONE]') continue;
+
+        try {
+          const parsed = JSON.parse(dataStr);
+          if (parsed.usage) {
+            finalUsage = parsed.usage;
+          }
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (delta) {
+            fullContent += delta;
+            res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+          }
+        } catch {
+          // ignore partial JSON frames
+        }
+      }
+    });
+
+    upstream.data.on('end', () => {
+      const trimmed = fullContent.trim();
+      if (finalUsage) {
+        recordTokenCost(finalUsage);
+      } else if (trimmed) {
+        // Fallback usage estimate when stream_options is omitted by endpoint
+        recordTokenCost({ prompt_tokens: 250, completion_tokens: Math.ceil(trimmed.length / 4) });
+      }
+      if (trimmed && typeof onComplete === 'function') {
+        onComplete(trimmed, deployment);
+      }
+      res.write(`data: ${JSON.stringify({ done: true, model: deployment, cached: false })}\n\n`);
+      res.end();
+      resolve(trimmed);
+    });
+
+    upstream.data.on('error', (err) => {
+      reject(err);
+    });
+  });
 }
 
 function sanitizeCode(code) {
@@ -356,11 +451,35 @@ app.post('/api/coach/hint', burstLimiter, async (req, res) => {
         '- Guide them on how to fix it in 2-4 concise sentences without giving away the entire finished script.';
     }
 
+    const wantsStream = Boolean(req.body?.stream);
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ];
+
+    if (wantsStream) {
+      await streamAzureOpenAI({
+        res,
+        messages,
+        maxCompletionTokens: 450,
+        purpose: 'hint',
+        ipDailyCount: quota.ipCount,
+        onComplete: (content, deployment) => {
+          recordQuotaUsage(req, problemId, actionType);
+          cacheSet(cacheKey, {
+            success: true,
+            level: hintLevel,
+            hint: content,
+            model: deployment,
+            cached: false
+          });
+        }
+      });
+      return;
+    }
+
     const aiResult = await callAzureOpenAI({
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ],
+      messages,
       maxCompletionTokens: 450,
       purpose: 'hint',
       ipDailyCount: quota.ipCount
@@ -412,22 +531,45 @@ app.post('/api/coach/explain-error', burstLimiter, async (req, res) => {
       return res.status(quota.status).json({ error: quota.error, code: quota.code });
     }
 
-    const aiResult = await callAzureOpenAI({
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a friendly Python Basics tutor. Explain Python error messages simply for beginners in 3 short parts: ' +
-            '1) What this error means in plain English, 2) Why it happened in their code, 3) What to check/fix. Do not write the full solution.'
-        },
-        {
-          role: 'user',
-          content:
-            `Problem: ${title || problemId}\n\n` +
-            `Student code:\n\`\`\`python\n${cleanCode}\n\`\`\`\n\n` +
-            `Python error:\n${cleanErr}`
+    const wantsStream = Boolean(req.body?.stream);
+    const messages = [
+      {
+        role: 'system',
+        content:
+          'You are a friendly Python Basics tutor. Explain Python error messages simply for beginners in 3 short parts: ' +
+          '1) What this error means in plain English, 2) Why it happened in their code, 3) What to check/fix. Do not write the full solution.'
+      },
+      {
+        role: 'user',
+        content:
+          `Problem: ${title || problemId}\n\n` +
+          `Student code:\n\`\`\`python\n${cleanCode}\n\`\`\`\n\n` +
+          `Python error:\n${cleanErr}`
+      }
+    ];
+
+    if (wantsStream) {
+      await streamAzureOpenAI({
+        res,
+        messages,
+        maxCompletionTokens: 400,
+        purpose: 'error',
+        ipDailyCount: quota.ipCount,
+        onComplete: (content, deployment) => {
+          recordQuotaUsage(req, problemId, 'hint_debug');
+          cacheSet(cacheKey, {
+            success: true,
+            explanation: content,
+            model: deployment,
+            cached: false
+          });
         }
-      ],
+      });
+      return;
+    }
+
+    const aiResult = await callAzureOpenAI({
+      messages,
       maxCompletionTokens: 400,
       purpose: 'error',
       ipDailyCount: quota.ipCount
@@ -478,26 +620,49 @@ app.post('/api/coach/review', burstLimiter, async (req, res) => {
       return res.status(quota.status).json({ error: quota.error, code: quota.code });
     }
 
-    const aiResult = await callAzureOpenAI({
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a senior Python educator reviewing a student\'s passing solution for AcornWise Python Basics. ' +
-            'Keep feedback concise, encouraging, and practical. Format your response with these short markdown sections:\n' +
-            '**What You Did Well** (1-2 bullets)\n' +
-            '**How to Make It Cleaner / More Pythonic** (1-2 bullets)\n' +
-            '**Complexity & Edge Cases** (1-2 sentences)\n' +
-            '**Suggested Cleaner Version** (short Python code block, only if meaningful improvement exists)'
-        },
-        {
-          role: 'user',
-          content:
-            `Problem: ${title}\n${cleanDesc}\n\n` +
-            `Passing Student Solution:\n\`\`\`python\n${cleanCode}\n\`\`\``
+    const wantsStream = Boolean(req.body?.stream);
+    const messages = [
+      {
+        role: 'system',
+        content:
+          'You are a senior Python educator reviewing a student\'s passing solution for AcornWise Python Basics. ' +
+          'Keep feedback concise, encouraging, and practical. Format your response with these short markdown sections:\n' +
+          '**What You Did Well** (1-2 bullets)\n' +
+          '**How to Make It Cleaner / More Pythonic** (1-2 bullets)\n' +
+          '**Complexity & Edge Cases** (1-2 sentences)\n' +
+          '**Suggested Cleaner Version** (short Python code block, only if meaningful improvement exists)'
+      },
+      {
+        role: 'user',
+        content:
+          `Problem: ${title}\n${cleanDesc}\n\n` +
+          `Passing Student Solution:\n\`\`\`python\n${cleanCode}\n\`\`\``
+      }
+    ];
+
+    if (wantsStream) {
+      await streamAzureOpenAI({
+        res,
+        messages,
+        maxCompletionTokens: 650,
+        purpose: 'review',
+        ipDailyCount: quota.ipCount,
+        onComplete: (content, deployment) => {
+          recordQuotaUsage(req, problemId, 'review');
+          cacheSet(cacheKey, {
+            success: true,
+            review: content,
+            model: deployment,
+            cached: false
+          });
         }
-      ],
-      maxCompletionTokens: 750,
+      });
+      return;
+    }
+
+    const aiResult = await callAzureOpenAI({
+      messages,
+      maxCompletionTokens: 650,
       purpose: 'review',
       ipDailyCount: quota.ipCount
     });

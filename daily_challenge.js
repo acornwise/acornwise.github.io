@@ -387,6 +387,9 @@ document.addEventListener('DOMContentLoaded', () => {
     statusMessage.textContent = 'Loading Python environment...';
     updateCreditsUI();
 
+    // Silently pre-warm Azure Container App while student reads the challenge
+    fetch(`${AI_BACKEND_URL}/health`, { mode: 'cors' }).catch(() => {});
+
     const rewardCloseBtn = document.getElementById('reward-modal-close');
     if (rewardCloseBtn) {
         rewardCloseBtn.addEventListener('click', hideRewardModal);
@@ -627,129 +630,148 @@ document.addEventListener('DOMContentLoaded', () => {
             aiResponseContent.innerHTML = `<p class="text-rose-600 font-medium">${escapeHtml(message)}</p>`;
         }
 
-        async function requestAiHint(level) {
-            if (!currentChallengeData) return;
-            const cost = 1;
+        async function callAiCoachStream({ endpoint, body, title, cost, responseField, startCooldown = false }) {
             const ok = await ensureCredits(cost);
             if (!ok) return;
 
+            showAiLoading(title);
+            try {
+                const resp = await fetch(`${AI_BACKEND_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...body, stream: true })
+                });
+
+                const contentType = resp.headers.get('content-type') || '';
+                if (!resp.ok) {
+                    const errData = await resp.json().catch(() => ({}));
+                    showAiError(title, errData.error || 'Could not retrieve AI response.');
+                    return;
+                }
+
+                // Cached or non-streamed JSON response
+                if (!contentType.includes('text/event-stream') || !resp.body) {
+                    const data = await resp.json();
+                    if (!data.cached) {
+                        setAiCredits(getAiCreditsState().credits - cost);
+                        if (startCooldown) startHintCooldown();
+                    }
+                    const meta = data.cached
+                        ? 'Cached • 0⚡'
+                        : `${data.model || 'gpt-6.1-terra'} • -${cost}⚡`;
+                    showAiResult(title, data[responseField] || '', meta);
+                    return;
+                }
+
+                // Live SSE streaming response
+                aiResponseBox.classList.remove('hidden');
+                aiResponseTitle.textContent = title;
+                aiResponseMeta.textContent = 'Streaming...';
+                aiResponseContent.innerHTML = '';
+
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let sseBuffer = '';
+                let accumulated = '';
+                let finalModel = 'gpt-6.1-terra';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    sseBuffer += decoder.decode(value, { stream: true });
+                    const events = sseBuffer.split('\n\n');
+                    sseBuffer = events.pop() || '';
+
+                    for (const evt of events) {
+                        const line = evt.trim();
+                        if (!line.startsWith('data:')) continue;
+                        const jsonStr = line.slice(5).trim();
+                        if (!jsonStr) continue;
+                        try {
+                            const payload = JSON.parse(jsonStr);
+                            if (payload.delta) {
+                                accumulated += payload.delta;
+                                aiResponseContent.innerHTML = renderSimpleMarkdown(accumulated);
+                            }
+                            if (payload.done && payload.model) {
+                                finalModel = payload.model;
+                            }
+                        } catch {
+                            // ignore malformed chunk
+                        }
+                    }
+                }
+
+                if (accumulated.trim()) {
+                    setAiCredits(getAiCreditsState().credits - cost);
+                    if (startCooldown) startHintCooldown();
+                    aiResponseMeta.textContent = `${finalModel} • -${cost}⚡`;
+                } else {
+                    showAiError(title, 'Empty response received from AI Coach.');
+                }
+            } catch {
+                showAiError(
+                    title,
+                    'AI Coach server is unreachable right now. Please try again shortly.'
+                );
+            }
+        }
+
+        async function requestAiHint(level) {
+            if (!currentChallengeData) return;
             const labels = {
                 1: 'Hint 1: Approach',
                 2: 'Hint 2: Step-by-Step Structure',
                 3: 'Hint 3: Debugging Your Code'
             };
-            showAiLoading(labels[level]);
-
-            try {
-                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/hint`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        problemId: currentChallengeData.id,
-                        title: currentChallengeData.title,
-                        description: currentChallengeData.description_md || '',
-                        level,
-                        code: level === 3 ? editor.getValue() : '',
-                        failedTest: level === 3 ? lastRunState.failedTest : null,
-                        errorMessage: level === 3 ? lastRunState.errorMessage : ''
-                    })
-                });
-                const data = await resp.json();
-                if (!resp.ok) {
-                    showAiError(labels[level], data.error || 'Could not retrieve hint.');
-                    return;
-                }
-
-                // Cached responses cost 0 credits!
-                if (!data.cached) {
-                    setAiCredits(getAiCreditsState().credits - cost);
-                    startHintCooldown();
-                }
-
-                const meta = data.cached
-                    ? 'Cached • 0⚡'
-                    : `${data.model || 'AI Coach'} • -${cost}⚡`;
-                showAiResult(labels[level], data.hint, meta);
-            } catch {
-                showAiError(
-                    labels[level],
-                    'AI Coach server is unreachable right now. Make sure the Azure backend is running.'
-                );
-            }
+            await callAiCoachStream({
+                endpoint: '/api/coach/hint',
+                body: {
+                    problemId: currentChallengeData.id,
+                    title: currentChallengeData.title,
+                    description: currentChallengeData.description_md || '',
+                    level,
+                    code: level === 3 ? editor.getValue() : '',
+                    failedTest: level === 3 ? lastRunState.failedTest : null,
+                    errorMessage: level === 3 ? lastRunState.errorMessage : ''
+                },
+                title: labels[level],
+                cost: 1,
+                responseField: 'hint',
+                startCooldown: true
+            });
         }
 
         async function requestAiExplainError() {
             if (!currentChallengeData || !lastRunState.errorMessage) return;
-            const cost = 1;
-            const ok = await ensureCredits(cost);
-            if (!ok) return;
-
-            showAiLoading('Error Explanation');
-            try {
-                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/explain-error`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        problemId: currentChallengeData.id,
-                        title: currentChallengeData.title,
-                        code: editor.getValue(),
-                        errorMessage: lastRunState.errorMessage
-                    })
-                });
-                const data = await resp.json();
-                if (!resp.ok) {
-                    showAiError('Error Explanation', data.error || 'Could not explain error.');
-                    return;
-                }
-
-                if (!data.cached) {
-                    setAiCredits(getAiCreditsState().credits - cost);
-                }
-                const meta = data.cached ? 'Cached • 0⚡' : `${data.model || 'AI Coach'} • -${cost}⚡`;
-                showAiResult('Error Explanation', data.explanation, meta);
-            } catch {
-                showAiError(
-                    'Error Explanation',
-                    'AI Coach server is unreachable right now.'
-                );
-            }
+            await callAiCoachStream({
+                endpoint: '/api/coach/explain-error',
+                body: {
+                    problemId: currentChallengeData.id,
+                    title: currentChallengeData.title,
+                    code: editor.getValue(),
+                    errorMessage: lastRunState.errorMessage
+                },
+                title: 'Error Explanation',
+                cost: 1,
+                responseField: 'explanation'
+            });
         }
 
         async function requestAiReview() {
             if (!currentChallengeData) return;
-            const cost = 2;
-            const ok = await ensureCredits(cost);
-            if (!ok) return;
-
-            showAiLoading('AI Code Review (GPT-6.1 Terra)');
-            try {
-                const resp = await fetch(`${AI_BACKEND_URL}/api/coach/review`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        problemId: currentChallengeData.id,
-                        title: currentChallengeData.title,
-                        description: currentChallengeData.description_md || '',
-                        code: editor.getValue()
-                    })
-                });
-                const data = await resp.json();
-                if (!resp.ok) {
-                    showAiError('AI Code Review', data.error || 'Could not generate code review.');
-                    return;
-                }
-
-                if (!data.cached) {
-                    setAiCredits(getAiCreditsState().credits - cost);
-                }
-                const meta = data.cached ? 'Cached • 0⚡' : `${data.model || 'gpt-6.1-terra'} • -${cost}⚡`;
-                showAiResult('AI Code Review', data.review, meta);
-            } catch {
-                showAiError(
-                    'AI Code Review',
-                    'AI Coach server is unreachable right now.'
-                );
-            }
+            await callAiCoachStream({
+                endpoint: '/api/coach/review',
+                body: {
+                    problemId: currentChallengeData.id,
+                    title: currentChallengeData.title,
+                    description: currentChallengeData.description_md || '',
+                    code: editor.getValue()
+                },
+                title: 'AI Code Review (GPT-6.1 Terra)',
+                cost: 2,
+                responseField: 'review'
+            });
         }
 
         hint1Btn.addEventListener('click', () => requestAiHint(1));
