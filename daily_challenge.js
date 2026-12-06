@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         require(['vs/editor/editor.main'], () => resolve());
     });
 
-    // Boot Pyodide in the background without blocking problem display or editor typing
+    // Boot Pyodide in the background without blocking UI or editor
     const pyodideReadyPromise = (async () => {
         try {
             pyodide = await loadPyodide();
@@ -271,14 +271,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     })();
 
-    monacoReadyPromise
-        .then(() => initializeApp())
-        .catch((error) => {
-            console.error('Initialization error:', error);
-            statusMessage.textContent = `Initialization error: ${error.message}`;
-        });
+    // Initialize challenge UI immediately without waiting for Monaco or Pyodide
+    initializeApp(monacoReadyPromise, pyodideReadyPromise).catch((error) => {
+        console.error('Initialization error:', error);
+        statusMessage.textContent = `Initialization error: ${error.message}`;
+    });
 
-    async function initializeApp() {
+    async function initializeApp(monacoPromise, pyodidePromise) {
         const challengeListDiv = document.getElementById('challenge-list');
         const challengeTitle = document.getElementById('challenge-title');
         const categoryBadge = document.getElementById('challenge-category-badge');
@@ -586,7 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     title: currentChallengeData.title,
                     description: currentChallengeData.description_md || '',
                     level,
-                    code: level === 3 ? editor.getValue() : '',
+                    code: level === 3 ? (editor ? editor.getValue() : pendingEditorValue) : '',
                     failedTest: level === 3 ? lastRunState.failedTest : null,
                     errorMessage: level === 3 ? lastRunState.errorMessage : ''
                 },
@@ -604,7 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: {
                     problemId: currentChallengeData.id,
                     title: currentChallengeData.title,
-                    code: editor.getValue(),
+                    code: editor ? editor.getValue() : pendingEditorValue,
                     errorMessage: lastRunState.errorMessage
                 },
                 title: 'Error Explanation',
@@ -669,22 +668,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 : "You've reached the end of today's list.";
         };
 
-        statusMessage.textContent = 'Initializing editor...';
-        editor = monaco.editor.create(editorContainer, {
-            value: '# Welcome to AcornWise Daily Coding Challenges!\n# Select a challenge to begin.',
-            language: 'python',
-            theme: 'vs-light',
-            automaticLayout: true,
-            minimap: { enabled: false },
-            fontSize: 14
-        });
+        statusMessage.textContent = 'Loading challenge...';
+        let pendingEditorValue = '# Loading starter code...';
+        let pendingEditorKey = '';
 
-        // Ctrl/Cmd + Enter shortcut to run code
-        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-            runCode();
-        });
+        // Mount Monaco Editor asynchronously as soon as it is ready
+        const monacoMountedPromise = monacoPromise.then(() => {
+            editor = monaco.editor.create(editorContainer, {
+                value: pendingEditorValue,
+                language: 'python',
+                theme: 'vs-light',
+                automaticLayout: true,
+                minimap: { enabled: false },
+                fontSize: 14
+            });
 
-        statusMessage.textContent = 'Fetching challenges...';
+            // Ctrl/Cmd + Enter shortcut to run code
+            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+                runCode();
+            });
+
+            if (pendingEditorKey) {
+                typeListener = editor.onDidChangeModelContent(() => {
+                    localStorage.setItem(pendingEditorKey, editor.getValue());
+                    if (autosaveStatus) autosaveStatus.textContent = 'Saved just now';
+                });
+            }
+            return editor;
+        });
 
         async function fetchAllMetadata() {
             const cachedMetadata = localStorage.getItem(LS_ALL_METADATA_CACHE);
@@ -697,25 +708,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            const allMetadata = [];
-            for (const category of CATEGORIES) {
-                try {
-                    const response = await fetch(`questions/${category}.json`);
-                    const questions = await response.json();
-                    if (Array.isArray(questions)) {
-                        allMetadata.push(
-                            ...questions.map((q) => ({
-                                id: q.id,
-                                title: q.title,
-                                category: q.category
-                            }))
-                        );
+            const results = await Promise.all(
+                CATEGORIES.map(async (category) => {
+                    try {
+                        const response = await fetch(`questions/${category}.json`);
+                        const questions = await response.json();
+                        return Array.isArray(questions)
+                            ? questions.map((q) => ({
+                                  id: q.id,
+                                  title: q.title,
+                                  category: q.category
+                              }))
+                            : [];
+                    } catch (error) {
+                        console.error(`Failed to fetch metadata for category: ${category}`, error);
+                        return [];
                     }
-                } catch (error) {
-                    console.error(`Failed to fetch metadata for category: ${category}`, error);
-                }
-            }
+                })
+            );
 
+            const allMetadata = results.flat();
             localStorage.setItem(LS_ALL_METADATA_CACHE, JSON.stringify(allMetadata));
             return allMetadata;
         }
@@ -844,7 +856,8 @@ document.addEventListener('DOMContentLoaded', () => {
             markdownContentDiv.innerHTML = '<p>Loading description...</p>';
             testCasesArea.innerHTML = '';
             outputArea.innerHTML = '<pre>Output will be shown here...</pre>';
-            editor.setValue('# Loading starter code...');
+            pendingEditorValue = '# Loading starter code...';
+            if (editor) editor.setValue(pendingEditorValue);
 
             const cacheKey = `${LS_QUESTION_FILE_CACHE_PREFIX}${id}`;
             let challenge;
@@ -874,13 +887,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const isSolved = solved[id] && solved[id].passed;
 
             const savedEditorContent = localStorage.getItem(editorContentKey);
-            editor.setValue(savedEditorContent || challenge.starter_code || '');
+            const initialCode = savedEditorContent || challenge.starter_code || '';
+            pendingEditorValue = initialCode;
+            pendingEditorKey = editorContentKey;
 
-            if (typeListener) typeListener.dispose();
-            typeListener = editor.onDidChangeModelContent(() => {
-                localStorage.setItem(editorContentKey, editor.getValue());
-                if (autosaveStatus) autosaveStatus.textContent = 'Saved just now';
-            });
+            if (editor) {
+                editor.setValue(initialCode);
+                if (typeListener) typeListener.dispose();
+                typeListener = editor.onDidChangeModelContent(() => {
+                    localStorage.setItem(editorContentKey, editor.getValue());
+                    if (autosaveStatus) autosaveStatus.textContent = 'Saved just now';
+                });
+            }
 
             skipChallengeBtn.style.display = isSolved ? 'none' : '';
             if (isSolved) {
@@ -938,7 +956,7 @@ _output_capture.getvalue()
                 outputArea.innerHTML = '<pre>Waiting for Python runtime to finish loading...</pre>';
                 await pyodideReadyPromise;
             }
-            const code = editor.getValue();
+            const code = editor ? editor.getValue() : pendingEditorValue;
             outputArea.innerHTML = '<pre>Running tests...</pre>';
             lastRunState = { ran: true, passed: false, failedTest: null, errorMessage: '' };
 
@@ -1055,7 +1073,7 @@ _output_capture.getvalue()
                 outputArea.innerHTML = '<pre>Waiting for Python runtime to finish loading...</pre>';
                 await pyodideReadyPromise;
             }
-            const code = editor.getValue();
+            const code = editor ? editor.getValue() : pendingEditorValue;
             const stdinStr = customStdinInput.value || '';
             outputArea.innerHTML = '<pre>Running with custom input...</pre>';
             lastRunState.errorMessage = '';
@@ -1080,7 +1098,8 @@ _output_capture.getvalue()
             if (!currentChallengeData) return;
             const editorContentKey = `${LS_EDITOR_CONTENT_PREFIX}${currentChallengeData.id}`;
             localStorage.removeItem(editorContentKey);
-            editor.setValue(currentChallengeData.starter_code || '');
+            pendingEditorValue = currentChallengeData.starter_code || '';
+            if (editor) editor.setValue(pendingEditorValue);
             if (autosaveStatus) autosaveStatus.textContent = 'Reset to starter';
         });
         retryChallengeBtn.addEventListener('click', () => {
