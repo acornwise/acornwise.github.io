@@ -1,5 +1,5 @@
 // ============================================================================
-// AcornWise Daily Challenge — Enhanced UX, Azure AI Coach & GAM Rewarded Ads
+// AcornWise Daily Challenge — Enhanced UX, Azure AI Coach & AdSense Native
 // ============================================================================
 
 const IS_LOCALHOST =
@@ -13,12 +13,7 @@ const AI_BACKEND_URL =
         ? 'http://localhost:8080'
         : 'https://acornwise-ai-backend.delightfulfield-dfd66f3b.australiaeast.azurecontainerapps.io');
 
-// Google Ad Manager Web Rewarded Ad Unit (Active, AdSense backfill enabled)
-const GAM_REWARDED_AD_UNIT =
-    window.ACORNWISE_GAM_REWARDED_AD_UNIT || '/23404811920/acornwise_daily_rewarded';
-
-const DAILY_FREE_CREDITS = 2;
-const REWARDED_AD_CREDITS = 3;
+const DAILY_FREE_CREDITS = 5;
 const HINT_COOLDOWN_SECONDS = 60;
 
 const CATEGORIES = [
@@ -37,7 +32,7 @@ const LS_LAST_DAILY_SELECTION_TIMESTAMP = 'acornwise_lastDailySelectionTimestamp
 const LS_ALL_METADATA_CACHE = 'acornwise_all_metadata_cache';
 const LS_QUESTION_FILE_CACHE_PREFIX = 'acornwise_question_file_';
 const LS_EDITOR_CONTENT_PREFIX = 'acornwise_editor_content_';
-const LS_AI_CREDITS = 'acornwise_ai_credits_v1';
+const LS_AI_CREDITS = 'acornwise_ai_credits_v2';
 
 let editor;
 let pyodide;
@@ -81,7 +76,7 @@ function getDailyCompletionRecords() {
 }
 
 // ============================================================================
-// AI Credits Management (Daily Free Credits + Strategy B Rewarded Ad Credits)
+// Daily AI Credits Management (Backed by AdSense Offerwall + Display Units)
 // ============================================================================
 function getAiCreditsState() {
     const today = getLocalDateKey();
@@ -104,148 +99,11 @@ function setAiCredits(newAmount) {
     updateCreditsUI();
 }
 
-function addAiCredits(delta) {
-    const state = getAiCreditsState();
-    setAiCredits(state.credits + delta);
-}
-
 function updateCreditsUI() {
     const el = document.getElementById('ai-credits-count');
     if (el) {
         el.textContent = String(getAiCreditsState().credits);
     }
-}
-
-// ============================================================================
-// Strategy B: Google Ad Manager (GAM) Web Rewarded Ad Manager
-// ============================================================================
-function showRewardModal(title, desc, showProgress = false) {
-    const modal = document.getElementById('reward-modal');
-    const titleEl = document.getElementById('reward-modal-title');
-    const descEl = document.getElementById('reward-modal-desc');
-    const progressWrap = document.getElementById('reward-modal-progress');
-    const bar = document.getElementById('reward-modal-bar');
-    if (!modal) return;
-    titleEl.textContent = title;
-    descEl.textContent = desc;
-    if (showProgress) {
-        progressWrap.classList.remove('hidden');
-        bar.style.width = '0%';
-    } else {
-        progressWrap.classList.add('hidden');
-    }
-    modal.classList.remove('hidden');
-}
-
-function hideRewardModal() {
-    const modal = document.getElementById('reward-modal');
-    if (modal) modal.classList.add('hidden');
-}
-
-function requestRewardedAdCredits() {
-    return new Promise((resolve) => {
-        // 1. Live GAM Rewarded Ad flow when Ad Unit is configured
-        if (GAM_REWARDED_AD_UNIT && window.googletag && typeof window.googletag.cmd !== 'undefined') {
-            let rewarded = false;
-            let resolved = false;
-            const finish = (granted) => {
-                if (resolved) return;
-                resolved = true;
-                resolve(granted);
-            };
-
-            window.googletag.cmd.push(() => {
-                const rewardedSlot = window.googletag.defineOutOfPageSlot(
-                    GAM_REWARDED_AD_UNIT,
-                    window.googletag.enums.OutOfPageFormat.REWARDED
-                );
-
-                if (!rewardedSlot) {
-                    showRewardModal(
-                        'Ad Currently Unavailable',
-                        'No rewarded video ad is available right now. Please try again in a moment—cached hints remain free!'
-                    );
-                    finish(false);
-                    return;
-                }
-
-                rewardedSlot.addService(window.googletag.pubads());
-
-                const onReady = (evt) => {
-                    if (evt.slot === rewardedSlot) {
-                        evt.makeRewardedVisible();
-                    }
-                };
-                const onGranted = (evt) => {
-                    if (evt.slot === rewardedSlot) {
-                        rewarded = true;
-                        addAiCredits(REWARDED_AD_CREDITS);
-                    }
-                };
-                const onClosed = (evt) => {
-                    if (evt.slot === rewardedSlot) {
-                        window.googletag.destroySlots([rewardedSlot]);
-                        finish(rewarded);
-                    }
-                };
-                const onRenderEnded = (evt) => {
-                    if (evt.slot === rewardedSlot && evt.isEmpty) {
-                        window.googletag.destroySlots([rewardedSlot]);
-                        showRewardModal(
-                            'No Ad Available Right Now',
-                            'Our ad partner has no rewarded video available at this moment (No-Fill). Please try again shortly.'
-                        );
-                        finish(false);
-                    }
-                };
-
-                window.googletag.pubads().addEventListener('rewardedSlotReady', onReady);
-                window.googletag.pubads().addEventListener('rewardedSlotGranted', onGranted);
-                window.googletag.pubads().addEventListener('rewardedSlotClosed', onClosed);
-                window.googletag.pubads().addEventListener('slotRenderEnded', onRenderEnded);
-
-                window.googletag.enableServices();
-                window.googletag.display(rewardedSlot);
-            });
-            return;
-        }
-
-        // 2. Localhost Dev Preview Mode (allows testing full UX locally)
-        if (IS_LOCALHOST) {
-            showRewardModal(
-                'Rewarded Ad Preview (Local Dev)',
-                'Simulating a 3-second Google Ad Manager rewarded video ad...',
-                true
-            );
-            const bar = document.getElementById('reward-modal-bar');
-            const closeBtn = document.getElementById('reward-modal-close');
-            if (closeBtn) closeBtn.disabled = true;
-
-            let step = 0;
-            const interval = setInterval(() => {
-                step += 1;
-                if (bar) bar.style.width = `${Math.min(100, step * 34)}%`;
-                if (step >= 3) {
-                    clearInterval(interval);
-                    addAiCredits(REWARDED_AD_CREDITS);
-                    if (closeBtn) closeBtn.disabled = false;
-                    showRewardModal(
-                        `+${REWARDED_AD_CREDITS} AI Credits Earned!`,
-                        'You can now use AI Hints, Error Explanations, and Code Reviews.'
-                    );
-                    resolve(true);
-                }
-            }, 900);
-            return;
-        }
-
-        // 3. Production fallback before GAM Ad Unit is configured
-        showRewardModal(
-            'Rewarded Ads Coming Soon',
-            'Rewarded video ads are being finalised with Google Ad Manager. You receive 2 free AI credits every day, and cached hints are always free!'
-        );
-        resolve(false);
-    });
 }
 
 // ============================================================================
@@ -389,18 +247,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Silently pre-warm Azure Container App while student reads the challenge
     fetch(`${AI_BACKEND_URL}/health`, { mode: 'cors' }).catch(() => {});
-
-    const rewardCloseBtn = document.getElementById('reward-modal-close');
-    if (rewardCloseBtn) {
-        rewardCloseBtn.addEventListener('click', hideRewardModal);
-    }
-
-    const watchAdBtn = document.getElementById('watch-ad-credits-btn');
-    if (watchAdBtn) {
-        watchAdBtn.addEventListener('click', () => {
-            requestRewardedAdCredits();
-        });
-    }
 
     const monacoReadyPromise = new Promise((resolve) => {
         require.config({
@@ -601,11 +447,14 @@ document.addEventListener('DOMContentLoaded', () => {
             hintCooldownTimer = setInterval(tick, 1000);
         }
 
-        async function ensureCredits(cost) {
+        function ensureCredits(cost, title) {
             const state = getAiCreditsState();
             if (state.credits >= cost) return true;
-            const granted = await requestRewardedAdCredits();
-            return granted && getAiCreditsState().credits >= cost;
+            showAiError(
+                title,
+                `You've used all ${DAILY_FREE_CREDITS} daily AI credits for today. Your daily credits will refresh tomorrow!`
+            );
+            return false;
         }
 
         function showAiLoading(title) {
@@ -631,8 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function callAiCoachStream({ endpoint, body, title, cost, responseField, startCooldown = false }) {
-            const ok = await ensureCredits(cost);
-            if (!ok) return;
+            if (!ensureCredits(cost, title)) return;
 
             showAiLoading(title);
             try {
