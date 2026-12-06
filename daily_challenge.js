@@ -13,7 +13,7 @@ const AI_BACKEND_URL =
         ? 'http://localhost:8080'
         : 'https://acornwise-ai-backend.delightfulfield-dfd66f3b.australiaeast.azurecontainerapps.io');
 
-const DAILY_FREE_CREDITS = 5;
+const DAILY_FREE_CREDITS = 2;
 const HINT_COOLDOWN_SECONDS = 60;
 
 const CATEGORIES = [
@@ -32,7 +32,7 @@ const LS_LAST_DAILY_SELECTION_TIMESTAMP = 'acornwise_lastDailySelectionTimestamp
 const LS_ALL_METADATA_CACHE = 'acornwise_all_metadata_cache';
 const LS_QUESTION_FILE_CACHE_PREFIX = 'acornwise_question_file_';
 const LS_EDITOR_CONTENT_PREFIX = 'acornwise_editor_content_';
-const LS_AI_CREDITS = 'acornwise_ai_credits_v2';
+const LS_AI_CREDITS = 'acornwise_ai_credits_v3';
 
 let editor;
 let pyodide;
@@ -641,14 +641,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = currentIndex + 1; i < dailySet.length; i++) {
                     const nextId = dailySet[i];
                     if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
-                        loadChallenge(nextId);
+                        window.location.href = `?q=${encodeURIComponent(nextId)}`;
                         return;
                     }
                 }
                 for (let i = 0; i < currentIndex; i++) {
                     const nextId = dailySet[i];
                     if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
-                        loadChallenge(nextId);
+                        window.location.href = `?q=${encodeURIComponent(nextId)}`;
                         return;
                     }
                 }
@@ -777,14 +777,13 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .join('');
 
+        // Clicking a challenge link navigates to ?q=<id> so Offerwall can trigger on new problems
         document.querySelectorAll('.challenge-link').forEach((link) => {
             link.addEventListener('click', (e) => {
-                e.preventDefault();
                 const id = e.currentTarget.dataset.challengeId;
-                const url = new URL(window.location.href);
-                url.searchParams.set('q', id);
-                window.history.replaceState({}, '', url.toString());
-                loadChallenge(id);
+                if (currentChallengeData && currentChallengeData.id === id) {
+                    e.preventDefault();
+                }
             });
         });
 
