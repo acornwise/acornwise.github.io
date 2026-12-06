@@ -242,8 +242,13 @@ function renderDiffHtml(expected, actual) {
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
     const statusMessage = document.getElementById('status-message');
-    statusMessage.textContent = 'Loading Python environment...';
+    statusMessage.textContent = 'Loading editor...';
     updateCreditsUI();
+
+    // Register Service Worker to cache Pyodide & Monaco assets locally across problem loads
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
 
     // Silently pre-warm Azure Container App while student reads the challenge
     fetch(`${AI_BACKEND_URL}/health`, { mode: 'cors' }).catch(() => {});
@@ -255,16 +260,18 @@ document.addEventListener('DOMContentLoaded', () => {
         require(['vs/editor/editor.main'], () => resolve());
     });
 
+    // Boot Pyodide in the background without blocking problem display or editor typing
     const pyodideReadyPromise = (async () => {
         try {
             pyodide = await loadPyodide();
+            return pyodide;
         } catch (error) {
             statusMessage.textContent = 'Failed to load Python environment.';
             throw error;
         }
     })();
 
-    Promise.all([monacoReadyPromise, pyodideReadyPromise])
+    monacoReadyPromise
         .then(() => initializeApp())
         .catch((error) => {
             console.error('Initialization error:', error);
@@ -798,7 +805,18 @@ document.addEventListener('DOMContentLoaded', () => {
             loadChallenge(initialId);
         }
 
-        statusMessage.textContent = 'Ready to code!';
+        if (pyodide) {
+            statusMessage.textContent = 'Ready to code!';
+        } else {
+            statusMessage.textContent = 'Editor ready • Loading Python runtime...';
+            pyodideReadyPromise
+                .then(() => {
+                    if (statusMessage.textContent.startsWith('Editor ready')) {
+                        statusMessage.textContent = 'Ready to code!';
+                    }
+                })
+                .catch(() => {});
+        }
 
         async function loadChallenge(id) {
             document.querySelectorAll('.challenge-link').forEach((link) => {
@@ -914,8 +932,12 @@ _output_capture.getvalue()
         }
 
         async function runCode() {
-            if (!currentChallengeData || !pyodide) return;
+            if (!currentChallengeData) return;
             switchTab('tests');
+            if (!pyodide) {
+                outputArea.innerHTML = '<pre>Waiting for Python runtime to finish loading...</pre>';
+                await pyodideReadyPromise;
+            }
             const code = editor.getValue();
             outputArea.innerHTML = '<pre>Running tests...</pre>';
             lastRunState = { ran: true, passed: false, failedTest: null, errorMessage: '' };
@@ -1029,7 +1051,10 @@ _output_capture.getvalue()
         }
 
         async function runCustomInput() {
-            if (!pyodide) return;
+            if (!pyodide) {
+                outputArea.innerHTML = '<pre>Waiting for Python runtime to finish loading...</pre>';
+                await pyodideReadyPromise;
+            }
             const code = editor.getValue();
             const stdinStr = customStdinInput.value || '';
             outputArea.innerHTML = '<pre>Running with custom input...</pre>';
