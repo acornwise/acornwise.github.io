@@ -45,10 +45,18 @@ function setActiveNavLink() {
     // Combine selectors for both desktop and mobile links
     const navLinks = document.querySelectorAll('#desktop-menu a, #mobile-menu a');
 
-    const resourcePages = ['resources.html', 'daily_challenge.html', 'practice_problems.html', 'online_editor.html', 'cheat_sheet.html'];
+    const resourcePages = ['resources.html', 'practice_problems.html', 'online_editor.html', 'cheat_sheet.html'];
 
     navLinks.forEach(link => {
         const linkPage = link.getAttribute('href').split('/').pop();
+
+        // Highlighted pill links (e.g. Daily Challenge) keep their own colours; just add a ring when active
+        if (link.hasAttribute('data-nav-pill')) {
+            const isActivePill = linkPage === currentPage;
+            link.classList.toggle('ring-2', isActivePill);
+            link.classList.toggle('ring-orange-300', isActivePill);
+            return;
+        }
         
         // Check if the current page is a resource page
         const isResourcePage = resourcePages.includes(currentPage);

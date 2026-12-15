@@ -73,8 +73,13 @@
                 <a href="/index.html" class="text-2xl font-bold text-indigo-600">AcornWise</a>
 
                 <!-- Desktop Menu -->
-                <div id="desktop-menu" class="hidden lg:flex items-center space-x-8">
+                <div id="desktop-menu" class="hidden xl:flex items-center space-x-6 whitespace-nowrap">
                     <a href="/index.html" class="text-gray-600 hover:text-indigo-600 transition">Home</a>
+                    <a href="/daily_challenge.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-orange-600 font-semibold text-sm border border-orange-200 hover:bg-orange-100 transition">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>Daily Challenge</span>
+                        <span class="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">FREE</span>
+                    </a>
                     <a href="/courses.html" class="text-gray-600 hover:text-indigo-600 transition">Python Basics</a>
                     <a href="/subscription.html" class="text-gray-600 hover:text-indigo-600 transition font-medium">Free Access</a>
                     <div class="relative group" id="resources-dropdown-container">
@@ -99,7 +104,7 @@
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <div class="lg:hidden flex items-center">
+                <div class="xl:hidden flex items-center">
                     <button id="mobile-menu-button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-gray-600 hover:text-indigo-600 focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
@@ -107,8 +112,12 @@
             </div>
 
             <!-- Mobile Menu -->
-            <div id="mobile-menu" class="lg:hidden hidden py-2 bg-white border-t border-gray-100">
+            <div id="mobile-menu" class="xl:hidden hidden py-2 bg-white border-t border-gray-100">
                 <a href="/index.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Home</a>
+                <a href="/daily_challenge.html" class="block py-2 px-4 text-sm text-orange-600 font-semibold bg-orange-50 hover:bg-orange-100 flex items-center justify-between">
+                    <span><i class="fa-solid fa-fire mr-1.5"></i>Daily Challenge</span>
+                    <span class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded font-bold">FREE</span>
+                </a>
                 <a href="/courses.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Python Basics</a>
                 <a href="/subscription.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-medium">Free Access</a>
                 <a href="/resources.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-semibold">Learning Resources</a>

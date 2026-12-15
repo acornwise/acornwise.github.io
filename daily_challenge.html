@@ -3,10 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Python Coding Challenge &amp; AI Coach | AcornWise</title>
-    <meta name="description" content="Solve 5 Python Basics coding challenges every day with an interactive in-browser editor, instant test feedback, and AI-powered hints and code reviews.">
-    <meta name="keywords" content="daily Python challenge, Python Basics practice, AI code review, Python hints, free coding resources, AcornWise">
+    <title>Free Daily Python Challenges for Kids &amp; Students | AcornWise</title>
+    <meta name="description" content="Free daily Python practice for kids and students: 5 new problems a day, code in your browser, instant feedback, AI hints and a learning streak.">
+    <meta name="keywords" content="daily Python challenge, Python for kids, Python practice problems, learn Python free, coding challenges for students, Python Basics, AI coding hints, AcornWise">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://acornwise.com.au/daily_challenge.html">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AcornWise">
+    <meta property="og:locale" content="en_AU">
+    <meta property="og:url" content="https://acornwise.com.au/daily_challenge.html">
+    <meta property="og:title" content="Free Daily Python Challenges for Kids &amp; Students | AcornWise">
+    <meta property="og:description" content="5 new Python problems every day. Code in your browser, get instant feedback and AI hints, and build a streak. 100% free.">
+    <meta property="og:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AcornWise Daily Python Challenge: 5 free Python problems a day">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Daily Python Challenges for Kids &amp; Students | AcornWise">
+    <meta name="twitter:description" content="5 new Python problems every day. Code in your browser, get instant feedback and AI hints, and build a streak. 100% free.">
+    <meta name="twitter:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://acornwise.com.au/daily_challenge.html#app",
+          "name": "AcornWise Daily Python Challenge",
+          "url": "https://acornwise.com.au/daily_challenge.html",
+          "description": "A free daily Python practice tool for kids and students: five new coding problems every day, an in-browser Python editor, instant test feedback, AI hints and code review, and a streak tracker.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any (runs in a web browser)",
+          "browserRequirements": "Requires JavaScript and WebAssembly",
+          "inLanguage": "en-AU",
+          "isAccessibleForFree": true,
+          "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" },
+          "publisher": { "@type": "Organization", "name": "AcornWise", "url": "https://acornwise.com.au" },
+          "featureList": [
+            "Five new Python problems every day",
+            "Run Python in your browser with no install",
+            "Instant test results with expected vs actual comparison",
+            "Step-by-step AI hints and AI code review",
+            "Daily streak tracker and 90-day activity map"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://acornwise.com.au/" },
+            { "@type": "ListItem", "position": 2, "name": "Daily Python Challenge", "item": "https://acornwise.com.au/daily_challenge.html" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is the Daily Python Challenge really free?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Daily Python Challenge is 100% free. There is no sign-up and no payment. Your progress is saved in your own browser." }
+            },
+            {
+              "@type": "Question",
+              "name": "What age is the Daily Python Challenge for?",
+              "acceptedAnswer": { "@type": "Answer", "text": "It is designed for school students from around Year 4 up, and for any beginner learning Python. Problems start with simple input and output and grow into loops, strings, lists and logic puzzles." }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need to install Python?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. Python runs directly in your web browser, so you can code on a laptop, desktop or Chromebook without installing anything." }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the AI Coach help?",
+              "acceptedAnswer": { "@type": "Answer", "text": "When you are stuck, the AI Coach gives step-by-step hints without giving away the answer. After you pass all the tests, it can review your code and suggest cleaner ways to write it. You get free AI credits every day." }
+            },
+            {
+              "@type": "Question",
+              "name": "How do streaks work?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Solve all 5 problems in a day to extend your streak. Your streak and 90-day activity map are stored in your browser, and you can back them up or restore them with the Backup and Restore buttons." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -41,7 +128,22 @@
     <div id="header-placeholder"></div>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 lg:px-8 py-8 flex-grow">
+    <main class="container mx-auto px-4 lg:px-8 py-6 flex-grow">
+        <!-- Page intro (static, crawlable H1) -->
+        <section class="mb-6" aria-label="Daily Python Challenge introduction">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Free Daily Python Challenge <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-indigo-600">for Kids &amp; Students</span></h1>
+                    <p class="mt-1 text-sm md:text-base text-gray-600">5 new Python problems every day. Code in your browser, get instant feedback, and ask the AI Coach when you're stuck.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700">&#128293; Build a streak</span>
+                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-700">100% free</span>
+                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">No install</span>
+                </div>
+            </div>
+        </section>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
             <!-- Left Column: Challenge List, Progress, Heatmap & Sidebar Ad -->
@@ -151,7 +253,7 @@
                     </div>
 
                     <!-- Problem Title & Description -->
-                    <h1 id="challenge-title" class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">Select a Challenge</h1>
+                    <h2 id="challenge-title" class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">Select a Challenge</h2>
                     <div id="markdown-content" class="prose max-w-none text-gray-700 text-sm md:text-base leading-relaxed mb-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
                         <!-- Challenge description will be dynamically inserted here -->
                     </div>
@@ -286,6 +388,45 @@
 
             </div>
         </div>
+        <!-- About / FAQ (static, crawlable content) -->
+        <section class="mt-10 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-10" aria-labelledby="about-daily-challenge">
+            <h2 id="about-daily-challenge" class="text-2xl font-bold text-gray-900">About the Daily Python Challenge</h2>
+            <p class="mt-3 text-gray-600 leading-relaxed">The AcornWise Daily Python Challenge is a free practice tool that gives kids and students five new Python problems every day. Short, regular practice is the fastest way to get comfortable with code, and a streak tracker makes it easy to build the habit.</p>
+
+            <h3 class="mt-8 text-lg font-bold text-gray-900">How it works</h3>
+            <ol class="mt-3 grid md:grid-cols-3 gap-4 text-sm text-gray-700">
+                <li class="p-4 rounded-xl bg-gray-50 border border-gray-100"><strong class="block text-gray-900 mb-1">1. Pick a problem</strong>Each day brings five problems, from simple input and output to loops, strings, lists and logic puzzles.</li>
+                <li class="p-4 rounded-xl bg-gray-50 border border-gray-100"><strong class="block text-gray-900 mb-1">2. Write and run Python</strong>Use the in-browser editor. Tests run instantly and show exactly where your output differs from the expected answer.</li>
+                <li class="p-4 rounded-xl bg-gray-50 border border-gray-100"><strong class="block text-gray-900 mb-1">3. Get coached</strong>Stuck? Ask the AI Coach for a hint. Passed? Ask for a code review to learn cleaner Python.</li>
+            </ol>
+
+            <h3 class="mt-8 text-lg font-bold text-gray-900">Who is it for?</h3>
+            <p class="mt-2 text-gray-600 leading-relaxed">School students from around Year 4 up, parents looking for free coding practice at home, teachers who want a daily warm-up, and any beginner learning Python. New to Python? Start with the <a href="courses.html" class="text-indigo-600 underline">Python Basics course</a> and keep the <a href="cheat_sheet.html" class="text-indigo-600 underline">Python cheat sheet</a> handy. You can also experiment in the <a href="online_editor.html" class="text-indigo-600 underline">online Python editor</a> or browse more <a href="practice_problems.html" class="text-indigo-600 underline">practice problems</a>.</p>
+
+            <h2 class="mt-10 text-2xl font-bold text-gray-900">Frequently asked questions</h2>
+            <div class="mt-4 space-y-3">
+                <details class="group p-4 rounded-xl border border-gray-100 bg-gray-50">
+                    <summary class="cursor-pointer font-semibold text-gray-900">Is the Daily Python Challenge really free?</summary>
+                    <p class="mt-2 text-sm text-gray-600">Yes. The Daily Python Challenge is 100% free. There is no sign-up and no payment. Your progress is saved in your own browser.</p>
+                </details>
+                <details class="group p-4 rounded-xl border border-gray-100 bg-gray-50">
+                    <summary class="cursor-pointer font-semibold text-gray-900">What age is the Daily Python Challenge for?</summary>
+                    <p class="mt-2 text-sm text-gray-600">It is designed for school students from around Year 4 up, and for any beginner learning Python. Problems start with simple input and output and grow into loops, strings, lists and logic puzzles.</p>
+                </details>
+                <details class="group p-4 rounded-xl border border-gray-100 bg-gray-50">
+                    <summary class="cursor-pointer font-semibold text-gray-900">Do I need to install Python?</summary>
+                    <p class="mt-2 text-sm text-gray-600">No. Python runs directly in your web browser, so you can code on a laptop, desktop or Chromebook without installing anything.</p>
+                </details>
+                <details class="group p-4 rounded-xl border border-gray-100 bg-gray-50">
+                    <summary class="cursor-pointer font-semibold text-gray-900">How does the AI Coach help?</summary>
+                    <p class="mt-2 text-sm text-gray-600">When you are stuck, the AI Coach gives step-by-step hints without giving away the answer. After you pass all the tests, it can review your code and suggest cleaner ways to write it. You get free AI credits every day.</p>
+                </details>
+                <details class="group p-4 rounded-xl border border-gray-100 bg-gray-50">
+                    <summary class="cursor-pointer font-semibold text-gray-900">How do streaks work?</summary>
+                    <p class="mt-2 text-sm text-gray-600">Solve all 5 problems in a day to extend your streak. Your streak and 90-day activity map are stored in your browser, and you can back them up or restore them with the Backup and Restore buttons.</p>
+                </details>
+            </div>
+        </section>
     </main>
 
     <!-- Footer Placeholder -->
