@@ -100,10 +100,22 @@ function setAiCredits(newAmount) {
 }
 
 function updateCreditsUI() {
+    const credits = getAiCreditsState().credits;
     const el = document.getElementById('ai-credits-count');
     if (el) {
-        el.textContent = String(getAiCreditsState().credits);
+        el.textContent = String(credits);
     }
+    const refillBtn = document.getElementById('refill-credits-btn');
+    if (refillBtn) {
+        refillBtn.classList.toggle('hidden', credits >= 2);
+    }
+}
+
+function goToCreditRefill(targetProblemId, mode = 'refill') {
+    const params = new URLSearchParams();
+    if (targetProblemId) params.set('next', targetProblemId);
+    params.set('mode', mode);
+    window.location.href = `unlock_credits.html?${params.toString()}`;
 }
 
 // ============================================================================
@@ -456,10 +468,22 @@ document.addEventListener('DOMContentLoaded', () => {
         function ensureCredits(cost, title) {
             const state = getAiCreditsState();
             if (state.credits >= cost) return true;
-            showAiError(
-                title,
-                `You've used all ${DAILY_FREE_CREDITS} daily AI credits for today. Your daily credits will refresh tomorrow!`
-            );
+            const targetId = currentChallengeData ? currentChallengeData.id : '';
+            const refillUrl = `unlock_credits.html?next=${encodeURIComponent(targetId)}&mode=refill`;
+            aiResponseBox.classList.remove('hidden');
+            aiResponseTitle.textContent = title;
+            aiResponseMeta.textContent = `Need ${cost}⚡`;
+            aiResponseContent.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-gray-700 text-sm">
+                        You have <strong>${state.credits}⚡</strong> AI Credits (this action needs <strong>${cost}⚡</strong>). Watch a short ad to earn <strong>+2 AI Credits</strong>—your code is auto-saved!
+                    </p>
+                    <a href="${refillUrl}" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-sm">
+                        <i class="fa-solid fa-play-circle"></i>
+                        <span>Watch Ad (+2⚡)</span>
+                    </a>
+                </div>
+            `;
             return false;
         }
 
@@ -637,6 +661,30 @@ document.addEventListener('DOMContentLoaded', () => {
         // ====================================================================
         // Challenge Navigation & Editor Setup
         // ====================================================================
+        const refillCreditsBtn = document.getElementById('refill-credits-btn');
+        if (refillCreditsBtn) {
+            refillCreditsBtn.addEventListener('click', () => {
+                goToCreditRefill(currentChallengeData ? currentChallengeData.id : '', 'refill');
+            });
+        }
+
+        function navigateToProblem(nextId) {
+            if (!nextId) return;
+            if (currentChallengeData && currentChallengeData.id === nextId) return;
+
+            // Ensure every new problem starts with at least 2 AI Credits:
+            // Only show the Offerwall ad page if credits < 2; otherwise switch instantly!
+            if (getAiCreditsState().credits < 2) {
+                goToCreditRefill(nextId, 'new_problem');
+                return;
+            }
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('q', nextId);
+            window.history.replaceState({}, '', url.toString());
+            loadChallenge(nextId);
+        }
+
         const handleSkipChallenge = (challengeId) => {
             if (!challengeId) return;
             const dailySet = JSON.parse(localStorage.getItem(LS_CURRENT_DAILY_SET) || '[]');
@@ -647,14 +695,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = currentIndex + 1; i < dailySet.length; i++) {
                     const nextId = dailySet[i];
                     if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
-                        window.location.href = `?q=${encodeURIComponent(nextId)}`;
+                        navigateToProblem(nextId);
                         return;
                     }
                 }
                 for (let i = 0; i < currentIndex; i++) {
                     const nextId = dailySet[i];
                     if (!solvedChallenges[nextId] || !solvedChallenges[nextId].passed) {
-                        window.location.href = `?q=${encodeURIComponent(nextId)}`;
+                        navigateToProblem(nextId);
                         return;
                     }
                 }
@@ -796,13 +844,12 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .join('');
 
-        // Clicking a challenge link navigates to ?q=<id> so Offerwall can trigger on new problems
+        // Switch problems cleanly: instant if credits >= 2, Offerwall refill if credits < 2
         document.querySelectorAll('.challenge-link').forEach((link) => {
             link.addEventListener('click', (e) => {
+                e.preventDefault();
                 const id = e.currentTarget.dataset.challengeId;
-                if (currentChallengeData && currentChallengeData.id === id) {
-                    e.preventDefault();
-                }
+                navigateToProblem(id);
             });
         });
 

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refill AI Credits | AcornWise Daily Challenge</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google AdSense (Offerwall triggers on this page to unlock +2 AI Credits) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7669371125149782" crossorigin="anonymous"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+    <div id="header-placeholder"></div>
+
+    <main class="container mx-auto px-4 py-12 flex-grow flex items-center justify-center">
+        <div class="max-w-lg w-full bg-white rounded-2xl shadow-lg border border-gray-100 p-8 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-5 text-3xl">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+                +2 AI Credits Ready
+            </span>
+
+            <h1 id="refill-title" class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">
+                Claim Your +2 AI Credits
+            </h1>
+            <p id="refill-desc" class="text-sm md:text-base text-gray-600 leading-relaxed mb-6">
+                Thank you for supporting free Python learning on AcornWise! Click below to add <strong>+2 AI Credits</strong> and jump straight back into your challenge—your code is safely saved.
+            </p>
+
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-6 text-sm text-amber-900 flex items-center justify-center gap-3">
+                <span>Current: <strong id="current-credits-val">0</strong>⚡</span>
+                <i class="fa-solid fa-arrow-right text-amber-500"></i>
+                <span>After Claim: <strong id="after-credits-val">2</strong>⚡</span>
+            </div>
+
+            <button id="claim-credits-btn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Claim +2 AI Credits &amp; Continue</span>
+            </button>
+
+            <a id="skip-refill-link" href="daily_challenge.html" class="inline-block mt-4 text-xs font-medium text-gray-400 hover:text-gray-600 transition">
+                Return to Daily Challenge without claiming
+            </a>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        (function () {
+            const LS_AI_CREDITS = 'acornwise_ai_credits_v3';
+            const REFILL_AMOUNT = 2;
+
+            function getLocalDateKey(date = new Date()) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getCredits() {
+                const today = getLocalDateKey();
+                try {
+                    const saved = JSON.parse(localStorage.getItem(LS_AI_CREDITS) || 'null');
+                    if (saved && saved.date === today && typeof saved.credits === 'number') {
+                        return saved.credits;
+                    }
+                } catch {}
+                return 0;
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const nextId = params.get('next') || '';
+            const mode = params.get('mode') || 'refill';
+
+            const current = getCredits();
+            const after = current + REFILL_AMOUNT;
+
+            const titleEl = document.getElementById('refill-title');
+            const descEl = document.getElementById('refill-desc');
+            const curEl = document.getElementById('current-credits-val');
+            const afterEl = document.getElementById('after-credits-val');
+            const claimBtn = document.getElementById('claim-credits-btn');
+            const skipLink = document.getElementById('skip-refill-link');
+
+            if (curEl) curEl.textContent = String(current);
+            if (afterEl) afterEl.textContent = String(after);
+
+            const targetUrl = nextId
+                ? `daily_challenge.html?q=${encodeURIComponent(nextId)}`
+                : 'daily_challenge.html';
+
+            if (skipLink) {
+                skipLink.href = targetUrl;
+            }
+
+            if (mode === 'new_problem') {
+                if (titleEl) titleEl.textContent = 'Top Up +2 AI Credits for Your Next Challenge';
+                if (descEl) {
+                    descEl.innerHTML =
+                        'Every new Daily Challenge ensures you have at least <strong>2 AI Credits</strong> ready for hints or code reviews. Click below to claim <strong>+2 AI Credits</strong> and open your next problem!';
+                }
+            }
+
+            if (claimBtn) {
+                claimBtn.addEventListener('click', () => {
+                    const updated = { date: getLocalDateKey(), credits: getCredits() + REFILL_AMOUNT };
+                    localStorage.setItem(LS_AI_CREDITS, JSON.stringify(updated));
+                    window.location.href = targetUrl;
+                });
+            }
+        })();
+    </script>
+    <script src="main.js"></script>
+</body>
+</html>
