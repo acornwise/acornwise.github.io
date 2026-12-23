@@ -90,13 +90,26 @@
                     '.fc-dialog-container',
                     '.fc-ab-root',
                     '.fc-monetization-dialog-container',
-                    'iframe[src*="fundingchoicesmessages.google.com"]'
+                    '[class*="fc-dialog"]',
+                    'iframe[src*="fundingchoicesmessages.google.com"]',
+                    'iframe[id^="google_ads_iframe_"]'
                 ];
                 return selectors.some((sel) => {
-                    const el = document.querySelector(sel);
-                    if (!el) return false;
-                    const style = window.getComputedStyle(el);
-                    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+                    const els = document.querySelectorAll(sel);
+                    for (const el of els) {
+                        const style = window.getComputedStyle(el);
+                        const rect = el.getBoundingClientRect();
+                        if (
+                            style.display !== 'none' &&
+                            style.visibility !== 'hidden' &&
+                            parseFloat(style.opacity || '1') > 0 &&
+                            rect.width >= 200 &&
+                            rect.height >= 200
+                        ) {
+                            return true;
+                        }
+                    }
+                    return false;
                 });
             }
 
@@ -186,8 +199,9 @@
                 return;
             }
 
-            // 2. Wait for Offerwall/AdSense script to initialize, and keep locked while ad overlay is open
-            let remaining = INITIAL_WAIT_SECONDS;
+            // 2. Strictly require a Google Offerwall / Rewarded Ad dialog to appear and complete
+            const MAX_WAIT_SECONDS = 8;
+            let elapsed = 0;
             let sawAdDialog = false;
 
             const timer = setInterval(() => {
@@ -196,39 +210,53 @@
                     return;
                 }
 
-                // If Google's Offerwall / Rewarded dialog is currently visible, pause unlock until finished!
+                // If Google's Offerwall / Rewarded dialog is currently visible, record it and wait until closed
                 if (isGoogleAdDialogVisible()) {
                     sawAdDialog = true;
                     if (claimBtnText) claimBtnText.textContent = 'Complete the ad to unlock...';
                     return;
                 }
 
-                if (remaining > 0) {
-                    remaining -= 1;
+                // Once the ad dialog WAS shown and has now been closed, unlock Claim!
+                if (sawAdDialog) {
+                    clearInterval(timer);
+                    enableClaimButton();
+                    return;
+                }
+
+                elapsed += 1;
+                if (elapsed < MAX_WAIT_SECONDS) {
+                    const left = MAX_WAIT_SECONDS - elapsed;
                     if (claimBtnText) {
-                        claimBtnText.textContent =
-                            remaining > 0 ? `Checking sponsor ad... (${remaining}s)` : 'Verifying...';
+                        claimBtnText.textContent = `Waiting for sponsor ad... (${left}s)`;
                     }
                     return;
                 }
 
-                // Final AdBlocker sanity check (Google's adsbygoogle array/object should exist)
+                // No ad dialog appeared at all — NEVER grant free credits without an ad!
+                clearInterval(timer);
                 const adLoaded = typeof window.adsbygoogle !== 'undefined' || typeof window.googlefc !== 'undefined';
                 if (!adLoaded) {
-                    clearInterval(timer);
                     showBlockedState(
                         'AdSense did not load (ad blocker detected). Please disable your ad blocker and reload to earn +2 AI Credits.'
                     );
-                    return;
+                } else {
+                    showBlockedState(
+                        'No sponsor ad was shown right now (Google may be skipping duplicate ads for your session, or no ad is currently available). Credits cannot be claimed without completing an ad.'
+                    );
+                    if (claimBtn) {
+                        claimBtn.disabled = false;
+                        claimBtn.className =
+                            'w-full py-3.5 px-6 rounded-xl bg-gray-800 hover:bg-gray-900 text-white font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer';
+                        claimBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>Retry Loading Ad</span>';
+                        claimBtn.onclick = () => window.location.reload();
+                    }
                 }
-
-                clearInterval(timer);
-                enableClaimButton();
             }, 1000);
 
             if (claimBtn) {
                 claimBtn.addEventListener('click', () => {
-                    if (claimBtn.disabled || isGoogleAdDialogVisible()) return;
+                    if (!sawAdDialog || claimBtn.disabled || isGoogleAdDialogVisible()) return;
                     const updatedCredits = Math.min(MAX_CREDITS_CAP, getCredits() + REFILL_AMOUNT);
                     localStorage.setItem(
                         LS_AI_CREDITS,
