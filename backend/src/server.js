@@ -58,6 +58,7 @@ const DAILY_BUDGET_USD = parseFloat(process.env.DAILY_BUDGET_USD || '5.0');
 const MAX_DAILY_REQUESTS_PER_IP = parseInt(process.env.MAX_DAILY_REQUESTS_PER_IP || '25', 10);
 const MAX_DEBUG_HINTS_PER_PROBLEM = parseInt(process.env.MAX_DEBUG_HINTS_PER_PROBLEM || '3', 10);
 const MAX_REVIEWS_PER_PROBLEM = parseInt(process.env.MAX_REVIEWS_PER_PROBLEM || '1', 10);
+const MAX_SOLUTIONS_PER_PROBLEM = parseInt(process.env.MAX_SOLUTIONS_PER_PROBLEM || '2', 10);
 const INPUT_COST_PER_1M = parseFloat(process.env.INPUT_COST_PER_1M_USD || '2.5');
 const OUTPUT_COST_PER_1M = parseFloat(process.env.OUTPUT_COST_PER_1M_USD || '10.0');
 
@@ -162,6 +163,19 @@ function checkQuotas(req, problemId, actionType) {
     }
   }
 
+  if (actionType === 'solution') {
+    const pKey = `${clientKey}:${problemId}:solution`;
+    const pCount = ipProblemCounts.get(pKey) || 0;
+    if (pCount >= MAX_SOLUTIONS_PER_PROBLEM) {
+      return {
+        ok: false,
+        status: 429,
+        code: 'PROBLEM_SOLUTION_LIMIT',
+        error: `You have already unlocked the solution for this problem (${MAX_SOLUTIONS_PER_PROBLEM} max per problem).`
+      };
+    }
+  }
+
   return { ok: true, ipCount };
 }
 
@@ -200,7 +214,7 @@ function selectDeployment(purpose, ipDailyCount) {
 }
 
 function selectReasoningEffort(purpose) {
-  if (purpose === 'review') {
+  if (purpose === 'review' || purpose === 'solution') {
     return process.env.AZURE_OPENAI_REVIEW_REASONING_EFFORT || 'low';
   }
   return process.env.AZURE_OPENAI_HINT_REASONING_EFFORT || 'none';
@@ -682,6 +696,109 @@ app.post('/api/coach/review', burstLimiter, async (req, res) => {
     console.error('[POST /api/coach/review] Error:', err.response?.data || err.message);
     return res.status(err.statusCode || 500).json({
       error: err.code === 'AI_NOT_CONFIGURED' ? err.message : 'Unable to generate code review right now.',
+      code: err.code || 'INTERNAL_ERROR'
+    });
+  }
+});
+
+/**
+ * POST /api/coach/solution
+ * Body: { problemId, title, description, code?, failedTest?, errorMessage?, stream? }
+ * Generates a working solution adapted from the student's own code, plus a clear explanation.
+ */
+app.post('/api/coach/solution', burstLimiter, async (req, res) => {
+  try {
+    const { problemId, title, description, code = '', failedTest = null, errorMessage = '' } = req.body || {};
+    if (!problemId || !title || !description) {
+      return res.status(400).json({ error: 'Missing required fields: problemId, title, description.' });
+    }
+
+    const cleanCode = sanitizeCode(code);
+    const cleanDesc = truncateText(description, 1500);
+    const cleanErr = truncateText(errorMessage, 600);
+    const failedSummary = failedTest
+      ? truncateText(
+          `Input: ${JSON.stringify(failedTest.input)}\nExpected: ${failedTest.expected}\nActual: ${failedTest.actual}`,
+          500
+        )
+      : '';
+
+    const cacheKey = `solution:${problemId}:${sha256(cleanCode)}:${sha256(cleanErr + failedSummary)}`;
+    const cached = cacheGet(cacheKey);
+    if (cached) {
+      return res.status(200).json({ ...cached, cached: true });
+    }
+
+    const quota = checkQuotas(req, problemId, 'solution');
+    if (!quota.ok) {
+      return res.status(quota.status).json({ error: quota.error, code: quota.code });
+    }
+
+    const wantsStream = Boolean(req.body?.stream);
+    const messages = [
+      {
+        role: 'system',
+        content:
+          'You are a supportive Python Basics tutor at AcornWise helping a student who could not solve the problem on their own. ' +
+          'Build the complete working Python solution BASED DIRECTLY ON THE STUDENT\'S CODE—keep their variable names, structure, and approach wherever reasonable, fixing only what went wrong (if their code is empty or only comments, write a clean beginner-friendly solution). ' +
+          'Make sure the solution reads from stdin with input() and matches the exact expected output format. ' +
+          'Format your response concisely with these markdown sections:\n' +
+          '**What Went Wrong** (1-2 clear sentences referencing their code)\n' +
+          '**Working Solution (Based on Your Code)** (complete runnable ```python code block)\n' +
+          '**How It Works** (2-4 short beginner-friendly bullet points explaining the key fixes)'
+      },
+      {
+        role: 'user',
+        content:
+          `Problem: ${title}\n${cleanDesc}\n\n` +
+          `Student's Attempt:\n\`\`\`python\n${cleanCode || '# (no code written yet)'}\n\`\`\`\n` +
+          (cleanErr ? `\nError message:\n${cleanErr}\n` : '') +
+          (failedSummary ? `\nFailed test case:\n${failedSummary}\n` : '')
+      }
+    ];
+
+    if (wantsStream) {
+      await streamAzureOpenAI({
+        res,
+        messages,
+        maxCompletionTokens: 700,
+        purpose: 'solution',
+        ipDailyCount: quota.ipCount,
+        onComplete: (content, deployment) => {
+          recordQuotaUsage(req, problemId, 'solution');
+          cacheSet(cacheKey, {
+            success: true,
+            solution: content,
+            model: deployment,
+            cached: false
+          });
+        }
+      });
+      return;
+    }
+
+    const aiResult = await callAzureOpenAI({
+      messages,
+      maxCompletionTokens: 700,
+      purpose: 'solution',
+      ipDailyCount: quota.ipCount
+    });
+
+    recordQuotaUsage(req, problemId, 'solution');
+
+    const payload = {
+      success: true,
+      solution: aiResult.content,
+      model: aiResult.deployment,
+      cached: false
+    };
+    cacheSet(cacheKey, payload);
+
+    return res.status(200).json(payload);
+  } catch (err) {
+    console.error('[POST /api/coach/solution] Error:', err.response?.data || err.message);
+    return res.status(err.statusCode || 500).json({
+      error: err.code === 'AI_NOT_CONFIGURED' ? err.message : 'Unable to generate solution right now.',
       code: err.code || 'INTERNAL_ERROR'
     });
   }

@@ -318,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hint1Btn = document.getElementById('hint-1-btn');
         const hint2Btn = document.getElementById('hint-2-btn');
         const hint3Btn = document.getElementById('hint-3-btn');
+        const aiSolutionBtn = document.getElementById('ai-solution-btn');
         const aiReviewBtn = document.getElementById('ai-review-btn');
         const explainErrorBtn = document.getElementById('explain-error-btn');
         const aiResponseBox = document.getElementById('ai-response-box');
@@ -395,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const now = Date.now();
             const inCooldown = now < hintCooldownUntil;
 
-            // Effort Gate for Hint 3
+            // Effort Gate for Hint 3 & Show Solution
             const canDebug = lastRunState.ran && !lastRunState.passed;
             hint3Btn.disabled = !canDebug || inCooldown;
             if (canDebug && !inCooldown) {
@@ -408,6 +409,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     'text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5';
                 hint3Btn.innerHTML =
                     '<i class="fa-solid fa-bug text-rose-300"></i><span>Hint 3: Debug My Code</span><span class="text-[10px]">(Run first • 1⚡)</span>';
+            }
+
+            if (aiSolutionBtn) {
+                aiSolutionBtn.disabled = !canDebug;
+                if (canDebug) {
+                    aiSolutionBtn.className =
+                        'text-xs font-semibold px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 hover:border-amber-400 transition flex items-center gap-1.5';
+                    aiSolutionBtn.innerHTML =
+                        '<i class="fa-solid fa-key text-amber-600"></i><span>Show Solution</span><span class="text-[10px] text-amber-700">(2⚡)</span>';
+                } else {
+                    aiSolutionBtn.className =
+                        'text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-gray-400 border border-gray-200 cursor-not-allowed transition flex items-center gap-1.5';
+                    aiSolutionBtn.innerHTML =
+                        '<i class="fa-solid fa-key text-amber-300"></i><span>Show Solution</span><span class="text-[10px]">(Run first • 2⚡)</span>';
+                }
             }
 
             // Hint 1 & 2 cooldown state
@@ -636,6 +652,24 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        async function requestAiSolution() {
+            if (!currentChallengeData) return;
+            await callAiCoachStream({
+                endpoint: '/api/coach/solution',
+                body: {
+                    problemId: currentChallengeData.id,
+                    title: currentChallengeData.title,
+                    description: currentChallengeData.description_md || '',
+                    code: editor ? editor.getValue() : pendingEditorValue,
+                    failedTest: lastRunState.failedTest,
+                    errorMessage: lastRunState.errorMessage
+                },
+                title: 'Solution & Explanation (Based on Your Code)',
+                cost: 2,
+                responseField: 'solution'
+            });
+        }
+
         async function requestAiReview() {
             if (!currentChallengeData) return;
             await callAiCoachStream({
@@ -655,6 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hint1Btn.addEventListener('click', () => requestAiHint(1));
         hint2Btn.addEventListener('click', () => requestAiHint(2));
         hint3Btn.addEventListener('click', () => requestAiHint(3));
+        if (aiSolutionBtn) aiSolutionBtn.addEventListener('click', requestAiSolution);
         explainErrorBtn.addEventListener('click', requestAiExplainError);
         aiReviewBtn.addEventListener('click', requestAiReview);
 
