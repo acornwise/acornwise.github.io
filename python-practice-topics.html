@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Python Coding Practice Problems by Topic | AcornWise</title>
+    <meta name="description" content="Explore 2,365 free Python daily coding practice problems across Decomposition, Algorithms, Pattern Recognition, Abstraction, Simulation &amp; Evaluation—with sample I/O and hints.">
+    <meta name="keywords" content="daily coding practice, Python practice problems, Python exercises for kids, Python loops practice, Python strings exercises, Bebras Python practice, OUCC coding challenges, free browser Python practice, AcornWise">
+    <meta name="author" content="AcornWise">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://acornwise.com.au/python-practice-topics.html">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AcornWise">
+    <meta property="og:locale" content="en_AU">
+    <meta property="og:url" content="https://acornwise.com.au/python-practice-topics.html">
+    <meta property="og:title" content="Daily Python Coding Practice Problems by Topic (2,365 Bank) | AcornWise">
+    <meta property="og:description" content="Sample Python coding challenges with input/output tests and starter solutions across 6 computational thinking tracks—free to run in your browser.">
+    <meta property="og:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Daily Python Coding Practice Problems by Topic | AcornWise">
+    <meta name="twitter:description" content="Sample Python coding challenges with input/output tests across 6 computational thinking tracks—free in your browser.">
+    <meta name="twitter:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://acornwise.com.au/#organization",
+          "name": "AcornWise",
+          "legalName": "AcornWork Digital Consulting Australia Pty Ltd",
+          "url": "https://acornwise.com.au",
+          "logo": "https://acornwise.com.au/src/app/app_icon.png",
+          "sameAs": [
+            "https://github.com/acornwise/acornwise.github.io",
+            "https://apps.apple.com/au/app/aussie-english-all-students/id6809727032",
+            "https://play.google.com/store/apps/details?id=au.optiwealth.english"
+          ]
+        },
+        {
+          "@type": "LearningResource",
+          "@id": "https://acornwise.com.au/python-practice-topics.html#resource",
+          "name": "AcornWise Python Daily Coding Practice Problems by Topic",
+          "url": "https://acornwise.com.au/python-practice-topics.html",
+          "description": "Topic-by-topic overview and sample exercises from AcornWise's 2,365-problem Python coding bank covering Decomposition, Algorithms, Pattern Recognition, Abstraction, Modelling and Simulation, and Evaluation.",
+          "educationalLevel": ["Year 4", "Year 5", "Year 6", "Year 7", "Year 8", "Year 9", "Year 10", "Year 11", "Year 12"],
+          "inLanguage": "en-AU",
+          "isAccessibleForFree": true,
+          "learningResourceType": ["Practice problem", "Coding exercise"],
+          "publisher": { "@id": "https://acornwise.com.au/#organization" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://acornwise.com.au/" },
+            { "@type": "ListItem", "position": 2, "name": "Daily Python Challenge", "item": "https://acornwise.com.au/daily_challenge.html" },
+            { "@type": "ListItem", "position": 3, "name": "Python Practice by Topic", "item": "https://acornwise.com.au/python-practice-topics.html" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How many Python coding practice problems are on AcornWise?",
+              "acceptedAnswer": { "@type": "Answer", "text": "AcornWise's free challenge bank contains 2,365 Python coding problems—2,295 curated daily challenges plus 70 Oxford University Computing Challenge (OUCC) style problems—organised across six computational thinking pillars." }
+            },
+            {
+              "@type": "Question",
+              "name": "How much daily coding practice should a student do?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Ten to fifteen minutes a day (solving 3 to 5 short Python problems) builds stronger syntax fluency and debugging habits than irregular weekend marathons. AcornWise Daily Challenge serves 5 fresh problems every 24 hours with a 90-day streak tracker." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can students run these Python exercises on a Chromebook or school laptop without installing anything?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. Both the AcornWise Daily Python Challenge and Online Python Editor run Python 3 directly inside the browser using WebAssembly (Pyodide), with no downloads, no login, and instant automated test checking." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+    <div id="header-placeholder">
+<!-- This file contains the consistent header and navigation for the entire site -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="container mx-auto px-4 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-bold text-indigo-600">AcornWise</a>
+
+            <!-- Desktop Menu -->
+            <div id="desktop-menu" class="hidden xl:flex items-center space-x-5 whitespace-nowrap text-sm">
+                <a href="index.html" class="text-gray-600 hover:text-indigo-600 transition">Home</a>
+                <a href="daily_challenge.html" data-nav-pill class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-orange-600 font-semibold text-sm border border-orange-200 hover:bg-orange-100 transition">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Daily Challenge</span>
+                    <span class="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">FREE</span>
+                </a>
+                <a href="courses.html" class="text-gray-600 hover:text-indigo-600 transition">Python Basics</a>
+                <a href="subscription.html" class="text-gray-600 hover:text-indigo-600 transition font-medium">Free Access</a>
+                <div class="relative" id="resources-dropdown-container">
+                    <a href="resources.html" id="resources-dropdown-button" class="text-gray-600 hover:text-indigo-600 transition flex items-center cursor-pointer">
+                        Learning Resources
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <div id="resources-dropdown-menu" class="absolute z-10 hidden bg-white shadow-lg rounded-md mt-2 py-2 w-56 border border-gray-100">
+                        <a href="/atar-english-guide" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 font-medium">Aussie English App</a>
+                        <a href="/naplan-writing-practice.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">NAPLAN Writing Practice</a>
+                        <a href="/vce-english-vocabulary.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">VCE English Vocabulary</a>
+                        <a href="/python-practice-topics.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Python Practice by Topic</a>
+                        <a href="cheat_sheet.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Python Cheat Sheet</a>
+                    </div>
+                </div>
+                <a href="timetable.html" class="text-gray-600 hover:text-indigo-600 transition">Timetable</a>
+                <a href="contact.html" class="text-gray-600 hover:text-indigo-600 transition">Contact</a>
+                
+                <!-- Mobile App Link -->
+                <a href="/atar-english-guide#mobile-app" class="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    <span>Aussie English App</span>
+                    <span class="bg-emerald-400 text-slate-900 text-[10px] font-bold px-1.5 py-0.5 rounded">iOS &amp; Android</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="xl:hidden flex items-center">
+                <button id="mobile-menu-button" class="text-gray-600 hover:text-indigo-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="xl:hidden hidden py-2 bg-white absolute top-16 left-0 right-0 shadow-lg">
+            <a href="index.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="daily_challenge.html" data-nav-pill class="block py-2 px-4 text-sm text-orange-600 font-semibold bg-orange-50 hover:bg-orange-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-fire mr-1.5"></i>Daily Challenge</span>
+                <span class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded font-bold">FREE</span>
+            </a>
+            <a href="courses.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Python Basics</a>
+            <a href="subscription.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-medium">Free Access</a>
+            <a href="resources.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-semibold">Learning Resources</a>
+            <a href="/atar-english-guide" class="block py-2 pl-8 pr-4 text-sm text-indigo-600 font-medium hover:bg-gray-100">- Aussie English App</a>
+            <a href="/naplan-writing-practice.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- NAPLAN Writing Practice</a>
+            <a href="/vce-english-vocabulary.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- VCE English Vocabulary</a>
+            <a href="/python-practice-topics.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- Python Practice by Topic</a>
+            <a href="cheat_sheet.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- Cheat Sheet</a>
+            <a href="timetable.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Timetable</a>
+            <a href="contact.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Contact</a>
+            <a href="/atar-english-guide#mobile-app" class="block py-2 px-4 text-sm text-indigo-600 font-semibold hover:bg-gray-100 flex items-center justify-between">
+                <span>Aussie English App</span>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-bold">iOS &amp; Android</span>
+            </a>
+        </div>
+    </nav>
+</header>
+</div>
+
+    <main class="flex-grow">
+        <!-- Hero -->
+        <section class="bg-gradient-to-br from-orange-50 via-white to-indigo-50 border-b border-gray-200 py-14 md:py-20">
+            <div class="container mx-auto px-6 max-w-5xl text-center">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider mb-5">
+                    <i class="fa-solid fa-fire"></i>
+                    2,365 Free Python Problems &bull; Zero Install
+                </span>
+                <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                    <span class="text-indigo-600">Daily Python Coding Practice</span><br>
+                    Problems by Topic &amp; Worked Examples
+                </h1>
+                <p class="mt-5 text-base md:text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    AcornWise's free daily coding practice bank includes 2,365 Python problems (2,295 curated daily exercises and 70 OUCC-style competition problems) mapped to the six pillars of computational thinking. Browse sample problems with exact input/output tests and Python hints below, then code live in your browser.
+                </p>
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <a href="/daily_challenge.html" class="px-6 py-3 rounded-xl bg-orange-500 text-white font-bold shadow-md hover:bg-orange-600 transition">Start Today's 5 Daily Problems &rarr;</a>
+                    <a href="/online_editor.html" class="px-6 py-3 rounded-xl bg-white text-gray-800 font-semibold border border-gray-200 hover:bg-gray-50 transition">Open Browser Python Editor</a>
+                    <a href="/practice_problems.html" class="px-6 py-3 rounded-xl bg-indigo-50 text-indigo-800 font-semibold border border-indigo-200 hover:bg-indigo-100 transition">AIO &amp; Bebras Practice Lab</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6 Computational Thinking Pillars Breakdown Table -->
+        <section class="py-12 bg-white border-b border-gray-200">
+            <div class="container mx-auto px-6 max-w-5xl">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900">Inside AcornWise's 2,365-Problem Python Bank</h2>
+                <p class="mt-3 text-gray-600 leading-relaxed">Aligned with the Australian Digital Technologies Curriculum, Bebras Computational Thinking Challenge, and Oxford University Computing Challenge (OUCC), every daily set rotates across six core problem-solving pillars:</p>
+
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse border border-gray-200 rounded-xl overflow-hidden">
+                        <thead class="bg-gray-50 text-gray-900">
+                            <tr>
+                                <th class="p-3 border border-gray-200 font-bold">Computational Thinking Track</th>
+                                <th class="p-3 border border-gray-200 font-bold">Problems in Bank</th>
+                                <th class="p-3 border border-gray-200 font-bold">Core Python Skills Practised</th>
+                                <th class="p-3 border border-gray-200 font-bold">Recommended Year Level</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700">
+                            <tr><td class="p-3 border border-gray-200 font-semibold">1. Decomposition</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">468</td><td class="p-3 border border-gray-200">Breaking tasks into helper steps, string slicing, vowel/character counting</td><td class="p-3 border border-gray-200">Years 4–8</td></tr>
+                            <tr class="bg-gray-50/50"><td class="p-3 border border-gray-200 font-semibold">2. Algorithms</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">417</td><td class="p-3 border border-gray-200"><code>for</code>/<code>while</code> loops, step-by-step transformations, sorting &amp; searching</td><td class="p-3 border border-gray-200">Years 5–10</td></tr>
+                            <tr><td class="p-3 border border-gray-200 font-semibold">3. Pattern Recognition</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">373</td><td class="p-3 border border-gray-200">Anagrams, palindromes, frequency dictionaries, sequence rules</td><td class="p-3 border border-gray-200">Years 6–10</td></tr>
+                            <tr class="bg-gray-50/50"><td class="p-3 border border-gray-200 font-semibold">4. Abstraction</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">366</td><td class="p-3 border border-gray-200">Formulas, unit conversions, <code>if/elif/else</code> rule mapping, functions</td><td class="p-3 border border-gray-200">Years 4–9</td></tr>
+                            <tr><td class="p-3 border border-gray-200 font-semibold">5. Modelling &amp; Simulation</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">373</td><td class="p-3 border border-gray-200">Lists, two-pointer optimisation, step-by-step state simulation</td><td class="p-3 border border-gray-200">Years 7–12</td></tr>
+                            <tr class="bg-gray-50/50"><td class="p-3 border border-gray-200 font-semibold">6. Evaluation</td><td class="p-3 border border-gray-200 font-bold text-indigo-600">368</td><td class="p-3 border border-gray-200">Efficiency, sliding windows, stacks, edge-case testing &amp; complexity</td><td class="p-3 border border-gray-200">Years 8–12</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Real Python Problems Across All 6 Pillars -->
+        <section class="py-12 md:py-16">
+            <div class="container mx-auto px-6 max-w-5xl space-y-8">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900">12 Sample Daily Python Coding Problems (With Input/Output &amp; Hints)</h2>
+                    <p class="mt-2 text-gray-600">Try solving these real challenges from our daily bank in the <a href="/online_editor.html" class="text-indigo-600 underline font-semibold">in-browser Python editor</a>, then click "Show Python Hint" to check a clean approach.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- 1. Reverse a String -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Decomposition &bull; Beginner</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">1. Reverse a String</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Read a single word from standard input and print the word in reverse order.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>hello</code></div>
+                            <div><strong>Expected Output:</strong> <code>olleh</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>word = input().strip()
+print(word[::-1])</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 2. Count Vowels -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Decomposition &bull; Beginner</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">2. Count Vowels</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Read an alphabetic string and output the total count of vowels (<code>a, e, i, o, u</code>, case-insensitive).</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>Programming</code></div>
+                            <div><strong>Expected Output:</strong> <code>4</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>s = input().lower()
+print(sum(1 for ch in s if ch in "aeiou"))</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 3. Countdown -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Algorithms &bull; Loops</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">3. Rocket Countdown</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Given an integer <code>n</code> (1–99), output each number counting down to 1 on separate lines, followed by <code>lift off</code>.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>3</code></div>
+                            <div><strong>Expected Output:</strong> <code>3 / 2 / 1 / lift off</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>n = int(input())
+for i in range(n, 0, -1):
+    print(i)
+print("lift off")</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 4. Pig Latin -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Algorithms &bull; Strings</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">4. Pig Latin Translator</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">If a word starts with a consonant, move its first letter to the end with <code>-</code> and add <code>ay</code>. If it starts with a vowel, append <code>-yay</code>.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>Hello</code></div>
+                            <div><strong>Expected Output:</strong> <code>ello-Hay</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>w = input().strip()
+if w[0].lower() in "aeiou":
+    print(f"{w}-yay")
+else:
+    print(f"{w[1:]}-{w[0]}ay")</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 5. Temperature Conversion Table -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Abstraction &bull; Formulas &amp; Loops</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">5. Temperature Conversion Table</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Read starting and ending Celsius integers (multiples of 5) and print <code>C c = F f</code> every 5 degrees using <code>F = C * 9 // 5 + 32</code>.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>0</code> and <code>10</code></div>
+                            <div><strong>Expected Output:</strong> <code>C 0 = F 32</code>, <code>C 5 = F 41</code>, <code>C 10 = F 50</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>start, end = int(input()), int(input())
+for c in range(start, end + 1, 5):
+    print(f"C {c} = F {c * 9 // 5 + 32}")</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 6. Grade Calculator -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Abstraction &bull; Conditionals</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">6. Grade Calculator</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Read a score (0–100) and print the letter grade: 90–100: A, 80–89: B, 70–79: C, 60–69: D, below 60: F.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>85</code></div>
+                            <div><strong>Expected Output:</strong> <code>B</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>s = int(input())
+print("A" if s >= 90 else "B" if s >= 80 else "C" if s >= 70 else "D" if s >= 60 else "F")</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 7. Anagram Checker -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Pattern Recognition &bull; Intermediate</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">7. Anagram Checker</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Read two lowercase strings on separate lines and output <code>Anagram</code> if they use the exact same letters with identical frequencies.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>listen</code> / <code>silent</code></div>
+                            <div><strong>Expected Output:</strong> <code>Anagram</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>a, b = input().strip(), input().strip()
+print("Anagram" if sorted(a) == sorted(b) else "Not Anagram")</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 8. Longest Palindromic Substring -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Pattern Recognition &bull; Intermediate</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">8. Longest Palindromic Substring</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Given a string <code>s</code>, find and print the longest contiguous substring that reads the same forwards and backwards.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>babad</code></div>
+                            <div><strong>Expected Output:</strong> <code>bab</code> (or <code>aba</code>)</div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code># Expand around each centre (odd &amp; even lengths)
+s = input().strip()
+best = ""
+for i in range(len(s)):
+    for l, r in ((i, i), (i, i + 1)):
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            if r - l + 1 > len(best): best = s[l:r+1]
+            l -= 1; r += 1
+print(best)</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 9. Container With Most Water -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Modelling &amp; Simulation &bull; Two Pointers</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">9. Container With Most Water</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Given space-separated vertical bar heights, compute the maximum water area formed by any two bars and the x-axis.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>1 8 6 2 5 4 8 3 7</code></div>
+                            <div><strong>Expected Output:</strong> <code>49</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>h = list(map(int, input().split()))
+l, r, best = 0, len(h) - 1, 0
+while l < r:
+    best = max(best, min(h[l], h[r]) * (r - l))
+    if h[l] < h[r]: l += 1
+    else: r -= 1
+print(best)</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 10. Daily Temperatures -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Evaluation &bull; Monotonic Stack</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">10. Daily Temperatures Wait</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Given daily temperatures, output for each day how many days you must wait until a warmer day (or <code>0</code> if none).</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>73 74 75 71 69 72 76 73</code></div>
+                            <div><strong>Expected Output:</strong> <code>1 1 4 2 1 1 0 0</code></div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>temps = list(map(int, input().split()))
+ans, stack = [0] * len(temps), []
+for i, t in enumerate(temps):
+    while stack and temps[stack[-1]] < t:
+        j = stack.pop()
+        ans[j] = i - j
+    stack.append(i)
+print(*ans)</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 11. Longest Substring with K Distinct Characters -->
+                    <article class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Evaluation &bull; Sliding Window</span>
+                        <h3 class="text-lg font-extrabold text-gray-900 mt-1">11. Longest Substring (K Distinct)</h3>
+                        <p class="mt-2 text-sm text-gray-600 flex-grow">Given integer <code>k</code> and a string, find the length of the longest substring containing at most <code>k</code> distinct characters.</p>
+                        <div class="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs font-mono">
+                            <div><strong>Sample Input:</strong> <code>2</code> and <code>eceba</code></div>
+                            <div><strong>Expected Output:</strong> <code>3</code> (substring <code>ece</code>)</div>
+                        </div>
+                        <details class="mt-3 text-xs">
+                            <summary class="cursor-pointer font-bold text-indigo-600">Show Python Hint &amp; Solution</summary>
+                            <pre class="mt-2 p-3 rounded-xl bg-gray-900 text-gray-100 overflow-x-auto"><code>k, s = int(input()), input().strip()
+counts, l, best = {}, 0, 0
+for r, ch in enumerate(s):
+    counts[ch] = counts.get(ch, 0) + 1
+    while len(counts) > k:
+        counts[s[l]] -= 1
+        if counts[s[l]] == 0: del counts[s[l]]
+        l += 1
+    best = max(best, r - l + 1)
+print(best)</code></pre>
+                        </details>
+                    </article>
+
+                    <!-- 12. Ready for Today's 5 Live Problems -->
+                    <article class="bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Live Daily Practice</span>
+                            <h3 class="text-xl font-extrabold mt-2">Ready to Code With Instant Tests &amp; AI Coach?</h3>
+                            <p class="mt-2 text-sm text-indigo-100 leading-relaxed">Jump into today's 5 fresh Python challenges, get instant expected-vs-actual test diffs, progressive AI hints, and track your 90-day coding streak—100% free.</p>
+                        </div>
+                        <div class="mt-5 flex flex-wrap gap-3">
+                            <a href="/daily_challenge.html" class="px-5 py-2.5 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600 transition shadow-sm">Start Daily Challenge &rarr;</a>
+                            <a href="/cheat_sheet.html" class="px-4 py-2.5 rounded-xl bg-white/15 text-white font-semibold text-sm hover:bg-white/25 transition">Python Cheat Sheet</a>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- FAQ -->
+                <div class="pt-6">
+                    <h2 class="text-2xl font-extrabold text-gray-900">Frequently Asked Questions</h2>
+                    <div class="mt-4 space-y-3">
+                        <details class="p-4 rounded-xl border border-gray-200 bg-white">
+                            <summary class="cursor-pointer font-semibold text-gray-900">How many Python coding practice problems are on AcornWise?</summary>
+                            <p class="mt-2 text-sm text-gray-600">AcornWise's free challenge bank contains 2,365 Python coding problems—2,295 curated daily challenges plus 70 Oxford University Computing Challenge (OUCC) style problems—organised across six computational thinking pillars.</p>
+                        </details>
+                        <details class="p-4 rounded-xl border border-gray-200 bg-white">
+                            <summary class="cursor-pointer font-semibold text-gray-900">How much daily coding practice should a student do?</summary>
+                            <p class="mt-2 text-sm text-gray-600">Ten to fifteen minutes a day (solving 3 to 5 short Python problems) builds stronger syntax fluency and debugging habits than irregular weekend marathons. AcornWise Daily Challenge serves 5 fresh problems every 24 hours with a 90-day streak tracker.</p>
+                        </details>
+                        <details class="p-4 rounded-xl border border-gray-200 bg-white">
+                            <summary class="cursor-pointer font-semibold text-gray-900">Can students run these Python exercises on a Chromebook or school laptop without installing anything?</summary>
+                            <p class="mt-2 text-sm text-gray-600">Yes. Both the AcornWise Daily Python Challenge and Online Python Editor run Python 3 directly inside the browser using WebAssembly (Pyodide), with no downloads, no login, and instant automated test checking.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="footer-placeholder">
+<!-- This file contains the consistent footer for the entire site -->
+<footer class="bg-gray-800 text-white mt-auto">
+    <div class="container mx-auto py-8 px-4 lg:px-8 text-center">
+        <p>&copy; 2026 AcornWork Digital Consulting Australia Pty Ltd. All Rights Reserved.</p>
+        <div class="mt-4 space-x-4 sm:space-x-6 text-sm text-gray-400">
+            <a href="index.html" class="hover:text-indigo-400 transition">Home</a>
+            <a href="daily_challenge.html" class="hover:text-indigo-400 transition">Daily Python Challenge</a>
+            <a href="/python-practice-topics.html" class="hover:text-indigo-400 transition">Python Topics</a>
+            <a href="courses.html" class="hover:text-indigo-400 transition">Python Basics</a>
+            <a href="/atar-english-guide" class="hover:text-indigo-400 transition">Aussie English App</a>
+            <a href="/naplan-writing-practice.html" class="hover:text-indigo-400 transition">NAPLAN Writing</a>
+            <a href="/vce-english-vocabulary.html" class="hover:text-indigo-400 transition">VCE Vocab</a>
+            <a href="timetable.html" class="hover:text-indigo-400 transition">Timetable</a>
+            <a href="privacy-policy.html" class="hover:text-indigo-400 transition">Privacy Policy</a>
+            <a href="contact.html" class="hover:text-indigo-400 transition">Contact Us</a>
+        </div>
+    </div>
+</footer>
+</div>
+    <script src="main.js"></script>
+</body>
+</html>

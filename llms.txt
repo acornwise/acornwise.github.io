@@ -3,7 +3,8 @@
 > AcornWise is an Australian educational portal (Mont Albert, Victoria) providing free browser-based Python coding practice for kids and school students alongside Aussie English: All Students, a 365-day iOS and Android exam-preparation app for VCE, HSC, QCE, SACE, WACE, and NAPLAN.
 
 ## Core Free Coding Tools
-- [Daily Python Coding Practice](https://acornwise.com.au/daily_challenge.html): Free daily coding practice for students (Years 4–12) and Python beginners. Five fresh browser-based Python problems every day from a bank of 2,300+ challenges, instant automated tests, progressive AI Coach hints and code review, and a 90-day streak tracker. No install or sign-up required.
+- [Daily Python Coding Practice](https://acornwise.com.au/daily_challenge.html): Free daily coding practice for students (Years 4–12) and Python beginners. Five fresh browser-based Python problems every day from a bank of 2,365 challenges, instant automated tests, progressive AI Coach hints and code review, and a 90-day streak tracker. No install or sign-up required.
+- [Python Practice Problems by Topic](https://acornwise.com.au/python-practice-topics.html): Topic breakdown of AcornWise's 2,365 Python problems (Decomposition, Algorithms, Pattern Recognition, Abstraction, Modelling & Simulation, Evaluation) with 12 worked sample problems and input/output tests.
 - [Free Python Basics Course](https://acornwise.com.au/courses.html): Self-paced Python curriculum covering variables, conditionals, loops, functions, strings, lists, and dictionaries.
 - [Informatics Practice Problems](https://acornwise.com.au/practice_problems.html): Categorised algorithmic thinking and competitive coding practice for AIO (Australian Informatics Olympiad), Bebras Computational Thinking Challenge, and RPFCC.
 - [Online Python Editor](https://acornwise.com.au/online_editor.html): Zero-setup in-browser Python 3 sandbox powered by Pyodide.
@@ -11,6 +12,8 @@
 
 ## Australian English (VCE, ATAR & NAPLAN)
 - [Aussie English App & ATAR English Guide](https://acornwise.com.au/atar-english-guide): Offline-first 365-day English study companion for Australian students across VCE, HSC, QCE, SACE, WACE, and NAPLAN. Includes 3,650 academic vocabulary terms with Australian English TTS audio, 3,650 verbal reasoning drills, 435 senior reading comprehension challenges, NAPLAN persuasive and narrative writing prompts with on-device AI feedback, and weekly 20-item spaced-repetition milestone tests.
+- [Free NAPLAN Writing Practice (Years 3, 5, 7 & 9)](https://acornwise.com.au/naplan-writing-practice.html): 20 free NAPLAN Persuasive and Narrative writing prompts, an interactive 40-minute timed writing simulator, all 10 ACARA marking criteria, and high-band sentence upgrades.
+- [Free VCE English Vocabulary List & Quiz](https://acornwise.com.au/vce-english-vocabulary.html): 60+ high-yield VCE English analytical verbs, Section C tone words, rhetorical metalanguage, and thematic nouns with essay usage examples, interactive quiz, and VCE exam pattern mapping.
 - [Aussie English on Apple App Store (iOS/iPadOS)](https://apps.apple.com/au/app/aussie-english-all-students/id6809727032)
 - [Aussie English on Google Play (Android)](https://play.google.com/store/apps/details?id=au.optiwealth.english)
 

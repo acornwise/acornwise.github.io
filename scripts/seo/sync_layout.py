@@ -24,6 +24,9 @@ FOOTER_RE = re.compile(
 TARGET_PAGES = [
     "index.html",
     "daily_challenge.html",
+    "python-practice-topics.html",
+    "naplan-writing-practice.html",
+    "vce-english-vocabulary.html",
     "courses.html",
     "resources.html",
     "practice_problems.html",
