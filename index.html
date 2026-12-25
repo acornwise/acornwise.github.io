@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcornWise | Free Python Basics &amp; Interactive Coding Portal</title>
-    <meta name="description" content="Learn Python Basics for free with AcornWise. Try the free Daily Python Challenge with 5 new problems a day and AI hints, plus a browser sandbox, cheat sheet and the Aussie English app.">
-    <meta name="keywords" content="Python Basics, free Python course, daily Python challenge, Python for kids, learn Python online, Python sandbox, Python practice problems, Python cheat sheet">
+    <title>AcornWise | Free Daily Python Coding &amp; Aussie English App</title>
+    <meta name="description" content="Free daily Python coding practice for kids &amp; students in your browser with AI hints, plus the Aussie English app for VCE vocabulary and NAPLAN writing.">
+    <meta name="keywords" content="daily coding practice, Python Basics, free Python course, daily Python challenge, Python for kids, learn Python online, VCE English vocabulary, NAPLAN writing practice, Aussie English app, AcornWise">
     <link rel="canonical" href="https://acornwise.com.au/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 
@@ -13,45 +13,87 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AcornWise">
     <meta property="og:url" content="https://acornwise.com.au/">
-    <meta property="og:title" content="AcornWise - Free Python Basics &amp; Interactive Coding">
-    <meta property="og:description" content="Learn Python Basics completely free. Interactive coding practice, browser-based Python editor, and beginner-friendly resources.">
-    <meta property="og:image" content="https://acornwise.com.au/src/main/hero-background.png">
+    <meta property="og:title" content="AcornWise | Free Daily Python Coding &amp; Aussie English App">
+    <meta property="og:description" content="Free daily Python coding practice in your browser with AI hints, plus the Aussie English app for VCE/ATAR vocabulary and NAPLAN writing practice.">
+    <meta property="og:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
     <meta property="og:locale" content="en_AU">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://acornwise.com.au/">
-    <meta property="twitter:title" content="AcornWise - Free Python Basics &amp; Interactive Coding">
-    <meta property="twitter:description" content="Learn Python Basics completely free. Interactive coding practice, browser-based Python editor, and beginner-friendly resources.">
-    <meta property="twitter:image" content="https://acornwise.com.au/src/main/hero-background.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://acornwise.com.au/">
+    <meta name="twitter:title" content="AcornWise | Free Daily Python Coding &amp; Aussie English App">
+    <meta name="twitter:description" content="Free daily Python coding practice in your browser with AI hints, plus the Aussie English app for VCE/ATAR vocabulary and NAPLAN writing practice.">
+    <meta name="twitter:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
 
     <!-- Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "EducationalOrganization",
-      "name": "AcornWise",
-      "url": "https://acornwise.com.au",
-      "logo": "https://acornwise.com.au/src/main/logo.png",
-      "description": "Free Python Basics education, interactive coding tools, and ATAR English study resources.",
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Free Learning Resources",
-        "itemListElement": [
-          {
-            "@type": "Course",
-            "name": "Python Basics",
-            "description": "Free foundational Python programming course covering variables, conditionals, loops, and core data structures.",
-            "isAccessibleForFree": true
+      "@graph": [
+        {
+          "@type": "EducationalOrganization",
+          "@id": "https://acornwise.com.au/#organization",
+          "name": "AcornWise",
+          "legalName": "AcornWork Digital Consulting Australia Pty Ltd",
+          "url": "https://acornwise.com.au",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://acornwise.com.au/src/app/app_icon.png",
+            "width": 1024,
+            "height": 1024
           },
-          {
-            "@type": "Course",
-            "name": "ATAR English Mastery Guide",
-            "description": "Comprehensive guide and frameworks for VCE English text response, crafting texts, and argument analysis.",
-            "isAccessibleForFree": true
-          }
-        ]
-      }
+          "email": "info@acornwise.com.au",
+          "areaServed": "AU",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Victoria Cres",
+            "addressLocality": "Mont Albert",
+            "addressRegion": "VIC",
+            "postalCode": "3127",
+            "addressCountry": "AU"
+          },
+          "sameAs": [
+            "https://github.com/acornwise/acornwise.github.io",
+            "https://apps.apple.com/au/app/aussie-english-all-students/id6809727032",
+            "https://play.google.com/store/apps/details?id=au.optiwealth.english"
+          ],
+          "description": "Australian educational portal offering free daily Python coding practice for kids and students, a browser Python sandbox, and the Aussie English app for VCE/ATAR vocabulary and NAPLAN writing practice."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://acornwise.com.au/#website",
+          "name": "AcornWise",
+          "url": "https://acornwise.com.au/",
+          "inLanguage": "en-AU",
+          "publisher": { "@id": "https://acornwise.com.au/#organization" }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://acornwise.com.au/daily_challenge.html#app",
+          "name": "AcornWise Daily Python Challenge",
+          "url": "https://acornwise.com.au/daily_challenge.html",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any (runs in a web browser)",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" },
+          "publisher": { "@id": "https://acornwise.com.au/#organization" },
+          "description": "Free daily Python coding practice for school students and beginners: 5 new browser-based coding problems every day with instant tests, AI hints, and streak tracking."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://acornwise.com.au/atar-english-guide#app",
+          "name": "Aussie English: All Students",
+          "url": "https://acornwise.com.au/atar-english-guide",
+          "operatingSystem": "iOS, iPadOS, Android",
+          "applicationCategory": "EducationalApplication",
+          "downloadUrl": [
+            "https://apps.apple.com/au/app/aussie-english-all-students/id6809727032",
+            "https://play.google.com/store/apps/details?id=au.optiwealth.english"
+          ],
+          "publisher": { "@id": "https://acornwise.com.au/#organization" },
+          "description": "365-day English learning companion for Australian students across VCE, HSC, QCE, SACE, WACE, and NAPLAN featuring 3,650 vocabulary terms, verbal reasoning drills, reading passages, and NAPLAN writing practice."
+        }
+      ]
     }
     </script>
 
@@ -63,7 +105,75 @@
 </head>
 <body class="bg-white text-gray-800">
     <!-- Header Placeholder -->
-    <div id="header-placeholder"></div>
+    <div id="header-placeholder">
+<!-- This file contains the consistent header and navigation for the entire site -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="container mx-auto px-4 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-bold text-indigo-600">AcornWise</a>
+
+            <!-- Desktop Menu -->
+            <div id="desktop-menu" class="hidden xl:flex items-center space-x-5 whitespace-nowrap text-sm">
+                <a href="index.html" class="text-gray-600 hover:text-indigo-600 transition">Home</a>
+                <a href="daily_challenge.html" data-nav-pill class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-orange-600 font-semibold text-sm border border-orange-200 hover:bg-orange-100 transition">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Daily Challenge</span>
+                    <span class="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">FREE</span>
+                </a>
+                <a href="courses.html" class="text-gray-600 hover:text-indigo-600 transition">Python Basics</a>
+                <a href="subscription.html" class="text-gray-600 hover:text-indigo-600 transition font-medium">Free Access</a>
+                <div class="relative" id="resources-dropdown-container">
+                    <a href="resources.html" id="resources-dropdown-button" class="text-gray-600 hover:text-indigo-600 transition flex items-center cursor-pointer">
+                        Learning Resources
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <div id="resources-dropdown-menu" class="absolute z-10 hidden bg-white shadow-lg rounded-md mt-2 py-2 w-48 border border-gray-100">
+                        <a href="/atar-english-guide" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 font-medium">Aussie English App</a>
+                        <a href="cheat_sheet.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Cheat Sheet</a>
+                    </div>
+                </div>
+                <a href="timetable.html" class="text-gray-600 hover:text-indigo-600 transition">Timetable</a>
+                <a href="contact.html" class="text-gray-600 hover:text-indigo-600 transition">Contact</a>
+                
+                <!-- Mobile App Link -->
+                <a href="/atar-english-guide#mobile-app" class="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    <span>Aussie English App</span>
+                    <span class="bg-emerald-400 text-slate-900 text-[10px] font-bold px-1.5 py-0.5 rounded">iOS &amp; Android</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="xl:hidden flex items-center">
+                <button id="mobile-menu-button" class="text-gray-600 hover:text-indigo-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="xl:hidden hidden py-2 bg-white absolute top-16 left-0 right-0 shadow-lg">
+            <a href="index.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="daily_challenge.html" data-nav-pill class="block py-2 px-4 text-sm text-orange-600 font-semibold bg-orange-50 hover:bg-orange-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-fire mr-1.5"></i>Daily Challenge</span>
+                <span class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded font-bold">FREE</span>
+            </a>
+            <a href="courses.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Python Basics</a>
+            <a href="subscription.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-medium">Free Access</a>
+            <a href="resources.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-semibold">Learning Resources</a>
+            <a href="/atar-english-guide" class="block py-2 pl-8 pr-4 text-sm text-indigo-600 font-medium hover:bg-gray-100">- Aussie English App</a>
+            <a href="cheat_sheet.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- Cheat Sheet</a>
+            <a href="timetable.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Timetable</a>
+            <a href="contact.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Contact</a>
+            <a href="/atar-english-guide#mobile-app" class="block py-2 px-4 text-sm text-indigo-600 font-semibold hover:bg-gray-100 flex items-center justify-between">
+                <span>Aussie English App</span>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-bold">iOS &amp; Android</span>
+            </a>
+        </div>
+    </nav>
+</header>
+</div>
 
     <main>
         <!-- Hero Section -->
@@ -252,10 +362,57 @@
                 </div>
             </div>
         </section>
+        <!-- Featured: Aussie English App (VCE Vocabulary & NAPLAN Writing) -->
+        <section class="py-16 md:py-20 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 border-t border-gray-200" aria-labelledby="aussie-english-heading">
+            <div class="container mx-auto px-6">
+                <div class="max-w-5xl mx-auto grid md:grid-cols-12 gap-10 items-center">
+                    <div class="md:col-span-8">
+                        <span class="inline-block py-1 px-3 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide mb-4">iOS &amp; ANDROID &middot; AUSTRALIAN CURRICULUM</span>
+                        <h2 id="aussie-english-heading" class="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">Aussie English App: <span class="text-indigo-600">VCE Vocabulary &amp; NAPLAN Writing</span></h2>
+                        <p class="mt-4 text-gray-600 text-lg leading-relaxed">Built by AcornWise for Australian students across <strong>VCE, HSC, QCE, SACE, WACE, and NAPLAN</strong>. Build academic English fluency with 3,650 daily vocabulary words, 3,650 verbal reasoning drills, 435 senior reading passages, and NAPLAN persuasive &amp; narrative writing practice.</p>
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="/atar-english-guide" class="inline-flex items-center gap-2 bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl shadow-md hover:bg-indigo-700 transition">Explore Aussie English &amp; Study Guide <span aria-hidden="true">&rarr;</span></a>
+                            <a href="https://apps.apple.com/au/app/aussie-english-all-students/id6809727032" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-gray-900 text-white font-semibold py-3 px-5 rounded-xl hover:bg-gray-800 transition">App Store</a>
+                            <a href="https://play.google.com/store/apps/details?id=au.optiwealth.english" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-600 text-white font-semibold py-3 px-5 rounded-xl hover:bg-emerald-700 transition">Google Play</a>
+                        </div>
+                    </div>
+                    <div class="md:col-span-4 flex justify-center">
+                        <a href="/atar-english-guide" class="block bg-white rounded-2xl shadow-lg border border-gray-100 p-6 text-center hover:shadow-xl transition w-full max-w-xs">
+                            <img src="src/app/app_icon.png" alt="Aussie English App Icon" class="w-20 h-20 rounded-2xl mx-auto mb-4 shadow-sm border border-gray-100">
+                            <div class="font-bold text-gray-900 text-lg">Aussie English: All Students</div>
+                            <p class="text-xs text-gray-500 mt-1">365-Day Roadmap &bull; Offline-First</p>
+                            <div class="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold">
+                                <div class="p-2 rounded-lg bg-indigo-50 text-indigo-700">3,650 Vocab</div>
+                                <div class="p-2 rounded-lg bg-emerald-50 text-emerald-700">3,650 Drills</div>
+                                <div class="p-2 rounded-lg bg-sky-50 text-sky-700">435 Readings</div>
+                                <div class="p-2 rounded-lg bg-amber-50 text-amber-700">NAPLAN Writing</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer Placeholder -->
-    <div id="footer-placeholder"></div>
+    <div id="footer-placeholder">
+<!-- This file contains the consistent footer for the entire site -->
+<footer class="bg-gray-800 text-white mt-auto">
+    <div class="container mx-auto py-8 px-4 lg:px-8 text-center">
+        <p>&copy; 2026 AcornWork Digital Consulting Australia Pty Ltd. All Rights Reserved.</p>
+        <div class="mt-4 space-x-4 sm:space-x-6 text-sm text-gray-400">
+            <a href="index.html" class="hover:text-indigo-400 transition">Home</a>
+            <a href="daily_challenge.html" class="hover:text-indigo-400 transition">Daily Python Challenge</a>
+            <a href="courses.html" class="hover:text-indigo-400 transition">Python Basics</a>
+            <a href="subscription.html" class="hover:text-indigo-400 transition">Free Access</a>
+            <a href="/atar-english-guide" class="hover:text-indigo-400 transition">Aussie English App</a>
+            <a href="timetable.html" class="hover:text-indigo-400 transition">Timetable</a>
+            <a href="privacy-policy.html" class="hover:text-indigo-400 transition">Privacy Policy</a>
+            <a href="contact.html" class="hover:text-indigo-400 transition">Contact Us</a>
+        </div>
+    </div>
+</footer>
+</div>
     <script src="main.js"></script>
 </body>
 </html>

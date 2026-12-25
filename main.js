@@ -2,6 +2,13 @@
 document.addEventListener('DOMContentLoaded', function() {
     
     const loadComponent = (url, placeholderId, callback) => {
+        const placeholder = document.getElementById(placeholderId);
+        if (placeholder && placeholder.children.length > 0) {
+            if (callback) {
+                callback();
+            }
+            return;
+        }
         fetch(url)
             .then(response => {
                 if (!response.ok) {
@@ -10,7 +17,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return response.text();
             })
             .then(data => {
-                const placeholder = document.getElementById(placeholderId);
                 if (placeholder) {
                     placeholder.innerHTML = data;
                     if (callback) {
@@ -20,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .catch(error => {
                 console.error(error);
-                const placeholder = document.getElementById(placeholderId);
                 if (placeholder) {
                     placeholder.innerHTML = `<p class="text-red-500 text-center">Error: Could not load ${placeholderId.replace('-placeholder', '')}.</p>`;
                 }
@@ -48,7 +53,7 @@ function setActiveNavLink() {
     const resourcePages = ['resources.html', 'practice_problems.html', 'online_editor.html', 'cheat_sheet.html'];
 
     navLinks.forEach(link => {
-        const linkPage = link.getAttribute('href').split('/').pop();
+        const linkPage = (link.getAttribute('href') || '').split('#')[0].split('/').pop();
 
         // Highlighted pill links (e.g. Daily Challenge) keep their own colours; just add a ring when active
         if (link.hasAttribute('data-nav-pill')) {

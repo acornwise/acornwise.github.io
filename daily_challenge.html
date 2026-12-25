@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Daily Python Challenges for Kids &amp; Students | AcornWise</title>
-    <meta name="description" content="Free daily Python practice for kids and students: 5 new problems a day, code in your browser, instant feedback, AI hints and a learning streak.">
-    <meta name="keywords" content="daily Python challenge, Python for kids, Python practice problems, learn Python free, coding challenges for students, Python Basics, AI coding hints, AcornWise">
+    <title>Free Daily Python Coding Practice &amp; Challenges | AcornWise</title>
+    <meta name="description" content="Free daily coding practice in Python for kids and students: 5 new browser-based problems every day, instant test feedback, AI hints, and streak tracking.">
+    <meta name="keywords" content="daily coding practice, daily Python challenge, Python coding practice for kids, Python practice problems, learn Python free, coding challenges for students, browser Python editor, AI coding hints, AcornWise">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://acornwise.com.au/daily_challenge.html">
 
@@ -14,8 +14,8 @@
     <meta property="og:site_name" content="AcornWise">
     <meta property="og:locale" content="en_AU">
     <meta property="og:url" content="https://acornwise.com.au/daily_challenge.html">
-    <meta property="og:title" content="Free Daily Python Challenges for Kids &amp; Students | AcornWise">
-    <meta property="og:description" content="5 new Python problems every day. Code in your browser, get instant feedback and AI hints, and build a streak. 100% free.">
+    <meta property="og:title" content="Free Daily Python Coding Practice &amp; Challenges | AcornWise">
+    <meta property="og:description" content="Free daily coding practice: 5 new Python problems every day in your browser with instant test feedback, AI hints, and streak tracking.">
     <meta property="og:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -23,8 +23,8 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Free Daily Python Challenges for Kids &amp; Students | AcornWise">
-    <meta name="twitter:description" content="5 new Python problems every day. Code in your browser, get instant feedback and AI hints, and build a streak. 100% free.">
+    <meta name="twitter:title" content="Free Daily Python Coding Practice &amp; Challenges | AcornWise">
+    <meta name="twitter:description" content="Free daily coding practice: 5 new Python problems every day in your browser with instant test feedback, AI hints, and streak tracking.">
     <meta name="twitter:image" content="https://acornwise.com.au/src/main/daily-challenge-og.png">
 
     <!-- Structured Data -->
@@ -125,7 +125,75 @@
 </head>
 <body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
     <!-- Header Placeholder -->
-    <div id="header-placeholder"></div>
+    <div id="header-placeholder">
+<!-- This file contains the consistent header and navigation for the entire site -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="container mx-auto px-4 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-bold text-indigo-600">AcornWise</a>
+
+            <!-- Desktop Menu -->
+            <div id="desktop-menu" class="hidden xl:flex items-center space-x-5 whitespace-nowrap text-sm">
+                <a href="index.html" class="text-gray-600 hover:text-indigo-600 transition">Home</a>
+                <a href="daily_challenge.html" data-nav-pill class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-orange-600 font-semibold text-sm border border-orange-200 hover:bg-orange-100 transition">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Daily Challenge</span>
+                    <span class="bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">FREE</span>
+                </a>
+                <a href="courses.html" class="text-gray-600 hover:text-indigo-600 transition">Python Basics</a>
+                <a href="subscription.html" class="text-gray-600 hover:text-indigo-600 transition font-medium">Free Access</a>
+                <div class="relative" id="resources-dropdown-container">
+                    <a href="resources.html" id="resources-dropdown-button" class="text-gray-600 hover:text-indigo-600 transition flex items-center cursor-pointer">
+                        Learning Resources
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <div id="resources-dropdown-menu" class="absolute z-10 hidden bg-white shadow-lg rounded-md mt-2 py-2 w-48 border border-gray-100">
+                        <a href="/atar-english-guide" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 font-medium">Aussie English App</a>
+                        <a href="cheat_sheet.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Cheat Sheet</a>
+                    </div>
+                </div>
+                <a href="timetable.html" class="text-gray-600 hover:text-indigo-600 transition">Timetable</a>
+                <a href="contact.html" class="text-gray-600 hover:text-indigo-600 transition">Contact</a>
+                
+                <!-- Mobile App Link -->
+                <a href="/atar-english-guide#mobile-app" class="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    <span>Aussie English App</span>
+                    <span class="bg-emerald-400 text-slate-900 text-[10px] font-bold px-1.5 py-0.5 rounded">iOS &amp; Android</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="xl:hidden flex items-center">
+                <button id="mobile-menu-button" class="text-gray-600 hover:text-indigo-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="xl:hidden hidden py-2 bg-white absolute top-16 left-0 right-0 shadow-lg">
+            <a href="index.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="daily_challenge.html" data-nav-pill class="block py-2 px-4 text-sm text-orange-600 font-semibold bg-orange-50 hover:bg-orange-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-fire mr-1.5"></i>Daily Challenge</span>
+                <span class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded font-bold">FREE</span>
+            </a>
+            <a href="courses.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Python Basics</a>
+            <a href="subscription.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-medium">Free Access</a>
+            <a href="resources.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 font-semibold">Learning Resources</a>
+            <a href="/atar-english-guide" class="block py-2 pl-8 pr-4 text-sm text-indigo-600 font-medium hover:bg-gray-100">- Aussie English App</a>
+            <a href="cheat_sheet.html" class="block py-2 pl-8 pr-4 text-sm text-gray-700 hover:bg-gray-100">- Cheat Sheet</a>
+            <a href="timetable.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Timetable</a>
+            <a href="contact.html" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Contact</a>
+            <a href="/atar-english-guide#mobile-app" class="block py-2 px-4 text-sm text-indigo-600 font-semibold hover:bg-gray-100 flex items-center justify-between">
+                <span>Aussie English App</span>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-bold">iOS &amp; Android</span>
+            </a>
+        </div>
+    </nav>
+</header>
+</div>
 
     <!-- Main Content -->
     <main class="container mx-auto px-4 lg:px-8 py-6 flex-grow">
@@ -133,8 +201,8 @@
         <section class="mb-6" aria-label="Daily Python Challenge introduction">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Free Daily Python Challenge <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-indigo-600">for Kids &amp; Students</span></h1>
-                    <p class="mt-1 text-sm md:text-base text-gray-600">5 new Python problems every day. Code in your browser, get instant feedback, and ask the AI Coach when you're stuck.</p>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Free Daily Python Coding Practice <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-indigo-600">for Kids &amp; Students</span></h1>
+                    <p class="mt-1 text-sm md:text-base text-gray-600">Build a daily coding habit with 5 fresh Python problems every day—code in your browser with instant tests and AI Coach hints.</p>
                 </div>
                 <div class="flex flex-wrap gap-2 text-xs font-semibold">
                     <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700">&#128293; Build a streak</span>
@@ -399,8 +467,43 @@
         </div>
         <!-- About / FAQ (static, crawlable content) -->
         <section class="mt-10 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-10" aria-labelledby="about-daily-challenge">
-            <h2 id="about-daily-challenge" class="text-2xl font-bold text-gray-900">About the Daily Python Challenge</h2>
-            <p class="mt-3 text-gray-600 leading-relaxed">The AcornWise Daily Python Challenge is a free practice tool that gives kids and students five new Python problems every day. Short, regular practice is the fastest way to get comfortable with code, and a streak tracker makes it easy to build the habit.</p>
+            <h2 id="about-daily-challenge" class="text-2xl font-bold text-gray-900">About the Daily Python Coding Practice Challenge</h2>
+            <p class="mt-3 text-gray-600 leading-relaxed">AcornWise Daily Python Challenge is a 100% free, browser-based daily coding practice platform for students from Year 4 to Year 12 and Python beginners. Every 24 hours it serves five curated Python problems from a bank of over 2,300 exercises, complete with automated input/output tests, progressive AI Coach hints, and a 90-day streak tracker—with no installation or sign-up required.</p>
+
+            <h3 class="mt-8 text-lg font-bold text-gray-900">What topics are covered in the daily coding practice?</h3>
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse border border-gray-200 rounded-xl overflow-hidden">
+                    <thead class="bg-gray-50 text-gray-900">
+                        <tr>
+                            <th class="p-3 border border-gray-200 font-bold">Skill Track</th>
+                            <th class="p-3 border border-gray-200 font-bold">Core Python Concepts Practised</th>
+                            <th class="p-3 border border-gray-200 font-bold">Ideal Level</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700">
+                        <tr>
+                            <td class="p-3 border border-gray-200 font-semibold">Foundations &amp; I/O</td>
+                            <td class="p-3 border border-gray-200">Variables, <code>input()</code>, <code>print()</code>, arithmetic expressions, type conversion</td>
+                            <td class="p-3 border border-gray-200">Year 4–6 / Beginners</td>
+                        </tr>
+                        <tr class="bg-gray-50/50">
+                            <td class="p-3 border border-gray-200 font-semibold">Control Flow</td>
+                            <td class="p-3 border border-gray-200"><code>if/elif/else</code> branching, Boolean logic, <code>for</code> and <code>while</code> loops</td>
+                            <td class="p-3 border border-gray-200">Year 5–8</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 border border-gray-200 font-semibold">Strings &amp; Lists</td>
+                            <td class="p-3 border border-gray-200">Slicing, string formatting, list indexing, counting, filtering, and aggregation</td>
+                            <td class="p-3 border border-gray-200">Year 6–9</td>
+                        </tr>
+                        <tr class="bg-gray-50/50">
+                            <td class="p-3 border border-gray-200 font-semibold">Algorithmic Thinking</td>
+                            <td class="p-3 border border-gray-200">Functions, dictionaries, pattern recognition, Bebras &amp; AIO-style logic puzzles</td>
+                            <td class="p-3 border border-gray-200">Year 7–12</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h3 class="mt-8 text-lg font-bold text-gray-900">How it works</h3>
             <ol class="mt-3 grid md:grid-cols-3 gap-4 text-sm text-gray-700">
@@ -439,7 +542,24 @@
     </main>
 
     <!-- Footer Placeholder -->
-    <div id="footer-placeholder"></div>
+    <div id="footer-placeholder">
+<!-- This file contains the consistent footer for the entire site -->
+<footer class="bg-gray-800 text-white mt-auto">
+    <div class="container mx-auto py-8 px-4 lg:px-8 text-center">
+        <p>&copy; 2026 AcornWork Digital Consulting Australia Pty Ltd. All Rights Reserved.</p>
+        <div class="mt-4 space-x-4 sm:space-x-6 text-sm text-gray-400">
+            <a href="index.html" class="hover:text-indigo-400 transition">Home</a>
+            <a href="daily_challenge.html" class="hover:text-indigo-400 transition">Daily Python Challenge</a>
+            <a href="courses.html" class="hover:text-indigo-400 transition">Python Basics</a>
+            <a href="subscription.html" class="hover:text-indigo-400 transition">Free Access</a>
+            <a href="/atar-english-guide" class="hover:text-indigo-400 transition">Aussie English App</a>
+            <a href="timetable.html" class="hover:text-indigo-400 transition">Timetable</a>
+            <a href="privacy-policy.html" class="hover:text-indigo-400 transition">Privacy Policy</a>
+            <a href="contact.html" class="hover:text-indigo-400 transition">Contact Us</a>
+        </div>
+    </div>
+</footer>
+</div>
 
     <script src="daily_challenge.js?v=20261224_1"></script>
     <script src="main.js"></script>

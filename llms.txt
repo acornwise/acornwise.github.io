@@ -1,0 +1,22 @@
+# AcornWise (acornwise.com.au)
+
+> AcornWise is an Australian educational portal (Mont Albert, Victoria) providing free browser-based Python coding practice for kids and school students alongside Aussie English: All Students, a 365-day iOS and Android exam-preparation app for VCE, HSC, QCE, SACE, WACE, and NAPLAN.
+
+## Core Free Coding Tools
+- [Daily Python Coding Practice](https://acornwise.com.au/daily_challenge.html): Free daily coding practice for students (Years 4–12) and Python beginners. Five fresh browser-based Python problems every day from a bank of 2,300+ challenges, instant automated tests, progressive AI Coach hints and code review, and a 90-day streak tracker. No install or sign-up required.
+- [Free Python Basics Course](https://acornwise.com.au/courses.html): Self-paced Python curriculum covering variables, conditionals, loops, functions, strings, lists, and dictionaries.
+- [Informatics Practice Problems](https://acornwise.com.au/practice_problems.html): Categorised algorithmic thinking and competitive coding practice for AIO (Australian Informatics Olympiad), Bebras Computational Thinking Challenge, and RPFCC.
+- [Online Python Editor](https://acornwise.com.au/online_editor.html): Zero-setup in-browser Python 3 sandbox powered by Pyodide.
+- [Python Cheat Sheet](https://acornwise.com.au/cheat_sheet.html): Quick syntax reference for beginners and VCE students.
+
+## Australian English (VCE, ATAR & NAPLAN)
+- [Aussie English App & ATAR English Guide](https://acornwise.com.au/atar-english-guide): Offline-first 365-day English study companion for Australian students across VCE, HSC, QCE, SACE, WACE, and NAPLAN. Includes 3,650 academic vocabulary terms with Australian English TTS audio, 3,650 verbal reasoning drills, 435 senior reading comprehension challenges, NAPLAN persuasive and narrative writing prompts with on-device AI feedback, and weekly 20-item spaced-repetition milestone tests.
+- [Aussie English on Apple App Store (iOS/iPadOS)](https://apps.apple.com/au/app/aussie-english-all-students/id6809727032)
+- [Aussie English on Google Play (Android)](https://play.google.com/store/apps/details?id=au.optiwealth.english)
+
+## Site Information
+- [Homepage](https://acornwise.com.au/)
+- [Learning Resources Hub](https://acornwise.com.au/resources.html)
+- [2027 Timetable & Fees (Melbourne)](https://acornwise.com.au/timetable.html)
+- [Contact AcornWise](https://acornwise.com.au/contact.html): info@acornwise.com.au
+- [Privacy Policy](https://acornwise.com.au/privacy-policy.html)
