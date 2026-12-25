@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Sync static header/footer HTML into placeholder divs and keep mirror pages in sync.
+"""Idempotently sync static header/footer HTML into placeholder divs and keep mirrors in sync.
 
-Ensures non-JS search and AI crawlers see the complete navigation link graph in
-initial HTML while remaining fully compatible with main.js.
+Uses balanced <div> depth tracking plus explicit marker comments so repeated runs
+never nest or duplicate markup.
 """
 from pathlib import Path
 import re
@@ -11,15 +11,6 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 HEADER_HTML = (ROOT / "header.html").read_text(encoding="utf-8").strip()
 FOOTER_HTML = (ROOT / "footer.html").read_text(encoding="utf-8").strip()
-
-HEADER_RE = re.compile(
-    r'(<div id="header-placeholder">)(.*?)(</div>)',
-    re.DOTALL,
-)
-FOOTER_RE = re.compile(
-    r'(<div id="footer-placeholder">)(.*?)(</div>)',
-    re.DOTALL,
-)
 
 TARGET_PAGES = [
     "index.html",
@@ -39,11 +30,32 @@ TARGET_PAGES = [
     "unlock_credits.html",
 ]
 
+DIV_TOKEN_RE = re.compile(r"<div\b[^>]*>|</div>", re.IGNORECASE)
 
-def sync_placeholder(html: str, pattern: re.Pattern, replacement_inner: str) -> str:
-    def _sub(match: re.Match) -> str:
-        return f"{match.group(1)}\n{replacement_inner}\n{match.group(3)}"
-    return pattern.sub(_sub, html, count=1)
+
+def replace_placeholder_div(html: str, element_id: str, inner_html: str) -> str:
+    open_tag = f'<div id="{element_id}">'
+    start = html.find(open_tag)
+    if start == -1:
+        return html
+
+    depth = 0
+    end = -1
+    for m in DIV_TOKEN_RE.finditer(html, start):
+        tok = m.group(0).lower()
+        if tok.startswith("<div"):
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                end = m.end()
+                break
+
+    if end == -1:
+        raise ValueError(f"Unbalanced <div> starting at {open_tag}")
+
+    replacement = f"{open_tag}\n{inner_html}\n</div>"
+    return html[:start] + replacement + html[end:]
 
 
 def main() -> None:
@@ -53,23 +65,20 @@ def main() -> None:
         if not p.exists():
             continue
         original = p.read_text(encoding="utf-8")
-        content = original
-        if HEADER_RE.search(content):
-            content = sync_placeholder(content, HEADER_RE, HEADER_HTML)
-        if FOOTER_RE.search(content):
-            content = sync_placeholder(content, FOOTER_RE, FOOTER_HTML)
+        content = replace_placeholder_div(original, "header-placeholder", HEADER_HTML)
+        content = replace_placeholder_div(content, "footer-placeholder", FOOTER_HTML)
         if content != original:
             p.write_text(content, encoding="utf-8")
             updated.append(rel)
 
-    # Keep atar-english-guide/index.html identical to atar-english-guide.html
     src_guide = ROOT / "atar-english-guide.html"
     dst_guide = ROOT / "atar-english-guide" / "index.html"
     if src_guide.exists() and dst_guide.parent.exists():
-        shutil.copyfile(src_guide, dst_guide)
-        updated.append("atar-english-guide/index.html")
+        if not dst_guide.exists() or src_guide.read_bytes() != dst_guide.read_bytes():
+            shutil.copyfile(src_guide, dst_guide)
+            updated.append("atar-english-guide/index.html")
 
-    print(f"Synced {len(updated)} files: {', '.join(updated)}")
+    print(f"Synced {len(updated)} files: {', '.join(updated) if updated else '(already up to date)'}")
 
 
 if __name__ == "__main__":
